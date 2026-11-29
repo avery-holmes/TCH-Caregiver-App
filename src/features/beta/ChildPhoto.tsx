@@ -39,9 +39,9 @@ export function ChildPhoto({ api, child, busy, run, onChanged, onExpired }: {
       : <Text style={s.body}>{child.hasPhoto ? "Loading private photo…" : "No photo added. Initials can be used instead."}</Text>}
     {error && <><Text accessibilityRole="alert" style={s.error}>{error}</Text>
       <BetaButton title="Reload photo" secondary disabled={busy} onPress={() => setAttempt(attempt + 1)} /></>}
-    <PhotoPicker title={child.hasPhoto ? "Replace sample photo" : "Add sample photo"} disabled={busy} onError={setError}
-      onSelect={(form) => void run(async () => { setError(null); await api.uploadPhoto(child.id, form); await onChanged(); })} />
-    {child.hasPhoto && <BetaButton title="Remove photo" secondary disabled={busy}
+    {child.role === "OWNER" && <PhotoPicker title={child.hasPhoto ? "Replace sample photo" : "Add sample photo"} disabled={busy} onError={setError}
+      onSelect={(form) => void run(async () => { setError(null); await api.uploadPhoto(child.id, form); await onChanged(); })} />}
+    {child.role === "OWNER" && child.hasPhoto && <BetaButton title="Remove photo" secondary disabled={busy}
       onPress={() => void run(async () => { await api.removePhoto(child.id); await onChanged(); })} />}
     <Text style={s.body}>Use a sample image for this local test. JPEG or PNG, under 3 MB and 8 megapixels. Photos are available only through authenticated requests.</Text>
   </View>;

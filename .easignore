@@ -2,6 +2,7 @@
 node_modules/
 .tools/
 server/
+infra/
 .git
 .aws/
 .codex/

@@ -8,7 +8,7 @@ jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: require("reac
 jest.mock("./ChildPhoto", () => ({ ChildPhoto: () => null }));
 let screen: ReactTestRenderer;
 const owner = { id: "fictional-owner", email: "fictional@example.test", displayName: "Fictional caregiver" };
-const child = { id: "fictional-child", displayName: "Fictional child", birthDate: null, timeZone: "UTC", careSummary: "", revision: 1, hasPhoto: false };
+const child = { id: "fictional-child", displayName: "Fictional child", birthDate: null, timeZone: "UTC", careSummary: "", revision: 1, hasPhoto: false, role: "OWNER" as const };
 const text = () => screen.root.findAllByType(Text).flatMap(node => [node.props.children].flat(Infinity))
   .filter(value => typeof value === "string" || typeof value === "number").join(" ");
 async function press(title: string) {

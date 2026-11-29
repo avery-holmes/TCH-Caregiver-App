@@ -1,9 +1,10 @@
-import type { CaregiverAccount, ChildDetails, ChildProfile } from "@/domain/childProfile";
+import type { CaregiverAccount, ChildDetails, ChildProfile, CareCircleMember, CareCircleRole, CareCircleInvitation, IssuedInvitation } from "@/domain/childProfile";
 
 export class BetaApiError extends Error {
   constructor(public readonly status: number) {
     super(status === 401 ? "Your session ended. Sign in again."
-      : status === 403 ? "The request could not be verified. Please try again."
+      : status === 403 ? "You do not have permission, or the request could not be verified. Reload and try again."
+      : status === 404 ? "This child or invitation is unavailable. Access may have changed; reload the shared children."
       : status === 409 ? "These details already exist or the profile changed. Reload before trying again."
       : status === 413 ? "Choose a JPEG or PNG photo smaller than 3 MB."
       : status === 429 ? "Too many sign-in attempts. Please wait 15 minutes."
@@ -68,6 +69,34 @@ export class BetaApi {
 
   async logout(): Promise<void> { await this.request("/api/session/logout", { method: "POST" }); }
   async children(): Promise<ChildProfile[]> { return (await this.request("/api/children")).json(); }
+
+  async members(childId: string): Promise<CareCircleMember[]> {
+    return (await this.request(`/api/children/${encodeURIComponent(childId)}/members`)).json();
+  }
+  async invitations(childId: string): Promise<CareCircleInvitation[]> {
+    return (await this.request(`/api/children/${encodeURIComponent(childId)}/invitations`)).json();
+  }
+  async invite(childId: string, recipientEmail: string, role: Exclude<CareCircleRole, "OWNER">): Promise<IssuedInvitation> {
+    return (await this.request(`/api/children/${encodeURIComponent(childId)}/invitations`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipientEmail: recipientEmail.trim(), role }),
+    })).json();
+  }
+  async acceptInvitation(token: string): Promise<void> {
+    await this.request("/api/invitations/accept", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token.trim() }) });
+  }
+  async revokeInvitation(childId: string, invitationId: string): Promise<void> {
+    await this.request(`/api/children/${encodeURIComponent(childId)}/invitations/${encodeURIComponent(invitationId)}`, { method: "DELETE" });
+  }
+  async changeMemberRole(childId: string, caregiverId: string, role: CareCircleRole): Promise<void> {
+    await this.request(`/api/children/${encodeURIComponent(childId)}/members/${encodeURIComponent(caregiverId)}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role }),
+    });
+  }
+  async removeMember(childId: string, caregiverId: string): Promise<void> {
+    await this.request(`/api/children/${encodeURIComponent(childId)}/members/${encodeURIComponent(caregiverId)}`, { method: "DELETE" });
+  }
 
   async saveChild(details: ChildDetails, existing?: ChildProfile): Promise<ChildProfile> {
     const path = existing ? `/api/children/${encodeURIComponent(existing.id)}` : "/api/children";

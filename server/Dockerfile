@@ -1,5 +1,6 @@
 # Preparation only. Review/pin image digests and hosted configuration before deployment.
 FROM eclipse-temurin:21-jdk-jammy AS build
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./

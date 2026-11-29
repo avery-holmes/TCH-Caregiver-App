@@ -43,7 +43,7 @@ test("only a 401 means there is no signed-in user", async () => {
 
 test("submits revision for updates without adding an owner from the client", async () => {
   const send = jest.fn().mockResolvedValueOnce(csrf()).mockResolvedValueOnce(response({ ...details, id: "child", revision: 3 }));
-  await new BetaApi("http://localhost:8090", send).saveChild(details, { ...details, id: "child", revision: 2, hasPhoto: false });
+  await new BetaApi("http://localhost:8090", send).saveChild(details, { ...details, id: "child", revision: 2, hasPhoto: false, role: "OWNER" });
   expect(send.mock.calls[1][0]).toBe("http://localhost:8090/api/children/child");
   expect(send.mock.calls[1][1].method).toBe("PUT");
   expect(JSON.parse(send.mock.calls[1][1].body)).toEqual({ details, revision: 2 });
