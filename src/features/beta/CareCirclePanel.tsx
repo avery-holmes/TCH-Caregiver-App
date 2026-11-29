@@ -26,7 +26,7 @@ function CareCircleContents({ api, child, onChanged, onFailure }: Props) {
   const [issued, setIssued] = useState<IssuedInvitation | null>(null);
   const owner = child.role === "OWNER";
   const activeMutation = useRef(true);
-  useEffect(() => () => { activeMutation.current = false; }, []);
+  useEffect(() => { activeMutation.current = true; return () => { activeMutation.current = false; }; }, []);
   useEffect(() => {
     let active = true;
     setLoading(true); setError(null); setMembers(null); setIssued(null);

@@ -11,7 +11,8 @@ import type { ChildProfile } from "@/domain/childProfile";
 jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: require("react-native").View }));
 jest.mock("./PhotoPicker", () => ({ PhotoPicker: () => require("react").createElement(require("react-native").Text, null, "Owner photo picker") }));
 let screen: ReactTestRenderer;
-jest.setTimeout(20000);
+// React Native's first lazy platform-module transform is slow on Windows cold caches.
+jest.setTimeout(60000);
 const child: ChildProfile = { id: "fictional-child", displayName: "Fictional child A", birthDate: null, timeZone: "UTC", careSummary: "", revision: 1, hasPhoto: false, role: "OWNER" };
 const owner = { caregiverId: "owner", displayName: "Fictional Owner", role: "OWNER" };
 const text = () => screen.root.findAllByType(Text).flatMap(node => [node.props.children].flat(Infinity)).join(" ");
@@ -90,4 +91,15 @@ test("read-only photo view has no upload/remove controls", async () => {
   await act(async () => { screen = create(<ChildPhoto api={{} as BetaApi} child={{ ...child, role: "VIEWER" }} busy={false} run={jest.fn()} onChanged={jest.fn()} onExpired={jest.fn()} />); });
   expect(text()).not.toContain("Owner photo picker");
   expect(titles()).not.toContain("Remove photo");
+});
+
+test("late invitation completion after leaving cannot refresh another account's child view", async () => {
+  let resolve!: () => void;
+  const api = { acceptInvitation: jest.fn().mockImplementation(() => new Promise<void>(done => { resolve = done; })) };
+  const refresh = jest.fn(); const failure = jest.fn();
+  await act(async () => { screen = create(<InvitationAcceptance api={api as unknown as BetaApi} onAccepted={refresh} onFailure={failure} />); });
+  await press("Accept a child-sharing invitation"); await enter("Invitation token", "fictional-token"); await press("Accept invitation");
+  await act(async () => screen.unmount());
+  await act(async () => { resolve(); });
+  expect(refresh).not.toHaveBeenCalled(); expect(failure).not.toHaveBeenCalled();
 });

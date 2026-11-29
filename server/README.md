@@ -8,6 +8,23 @@ Java 21 and Docker Engine with Compose (for example Docker Desktop with Linux co
 
 Docker/PostgreSQL was not installed on the development computer at the initial checkpoint. Install/configure a supported runtime before expecting database commands to work. No H2 fallback is provided.
 
+### Windows alternative without Docker for local development
+
+The isolated worktree has a verified PostgreSQL 17.12 portable runtime under `.tools/postgres-runtime/pgsql`. The [official EDB archive page](https://www.enterprisedb.com/download-postgresql-binaries) links `postgresql-17.12-2-windows-x64-binaries.zip`; its published SHA-256 is `520c8c6f19abb3b31fa83ec5e486e2f769eedd7593d94e60a7cda8a5bfb4df91`. Binaries/data are ignored and not committed. On another Windows checkout, download that official archive, verify this checksum before execution, and extract its `pgsql/bin`, `pgsql/lib` and `pgsql/share` directories under `.tools/postgres-runtime/` (the full archive is also compatible but larger).
+
+From the repository root, with Java 21 configured:
+
+```powershell
+.\scripts\run-local-postgres.ps1
+.\scripts\run-server.ps1
+```
+
+The first helper initializes a separate synthetic PostgreSQL database on loopback port 5433. It generates a local-only password protected by Windows DPAPI in ignored `.tools/postgres-local-password.xml`, and sets TCH_DATABASE_* for the current PowerShell process. It never changes system services/PATH or opens/deletes the old H2 files. Run it again in any new server terminal to configure that process's environment. Stop only this instance with `.\scripts\run-local-postgres.ps1 -Task stop`; data remains intact. Local `tch_local` is a development administrator, not the proposed hosted runtime role. Do not use both Compose and the portable instance on port 5433 simultaneously.
+
+The portable runtime is for development/browser checks. Automated Java integration tests still use isolated Testcontainers PostgreSQL and require Docker (or run in CI); they never truncate this portable database.
+
+To run alongside the untouched original service/preview, use this worktree's portable helper, then set `$env:SERVER_PORT='8091'` and `$env:TCH_ALLOWED_ORIGIN='http://127.0.0.1:8084'` before starting the server. In the app terminal set `$env:EXPO_PUBLIC_BETA_API_URL='http://127.0.0.1:8091'` and run `npm run web -- --port 8084 --host localhost`. Open `http://127.0.0.1:8084/`. This distinct loopback hostname also separates browser cookies from the original localhost preview. These are local synthetic addresses, not phone endpoints.
+
 ## Start locally on Windows
 
 From the repository root in PowerShell:

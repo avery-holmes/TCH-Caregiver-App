@@ -13,7 +13,7 @@ export function InvitationAcceptance({ api, onAccepted, onFailure }: {
   const [error, setError] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const active = useRef(true);
-  useEffect(() => () => { active.current = false; }, []);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   async function accept() {
     if (busy || !token.trim()) return;
     setBusy(true); setError(null);
@@ -41,7 +41,8 @@ export function InvitationAcceptance({ api, onAccepted, onFailure }: {
         <Text style={s.body}>Invitation accepted. Reload shared children if the profile has not appeared.</Text>
         <BetaButton title="Reload shared children after accepting" secondary disabled={busy} onPress={() => {
           setBusy(true); setError(null);
-          void onAccepted().catch(failure => { setError("Could not reload shared children. Try again."); onFailure(failure); }).finally(() => setBusy(false));
+          void onAccepted().catch(failure => { if (active.current) { setError("Could not reload shared children. Try again."); onFailure(failure); } })
+            .finally(() => { if (active.current) setBusy(false); });
         }} />
       </>}
       {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
