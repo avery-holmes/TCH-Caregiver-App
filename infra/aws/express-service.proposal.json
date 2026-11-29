@@ -1,0 +1,217 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "PROPOSAL ONLY: TCH synthetic Express Mode service. Network/data/IAM stacks and runtime blockers must be reviewed first. No service is created with default gates.",
+  "Metadata": {
+    "TCH::ReviewStatus": {
+      "status": "NOT_DEPLOYMENT_READY",
+      "reviewDate": "2026-11-29",
+      "plan": "docs/AWS-SHARED-BETA.md",
+      "blockedBy": [
+        "Explicit paid-resource and deployment approval",
+        "Reviewed private network/data/IAM stack outputs",
+        "Hosted startup guard, readiness, CA bundle and proxy configuration",
+        "Native and multi-task session decisions",
+        "Inspect managed ALB/task security groups; no direct public application ingress; private RDS"
+      ]
+    }
+  },
+  "Parameters": {
+    "DeploymentApproval": {
+      "Type": "String",
+      "Default": "NOT_APPROVED",
+      "AllowedValues": [
+        "NOT_APPROVED",
+        "EXPLICITLY_APPROVED"
+      ]
+    },
+    "RuntimeReadiness": {
+      "Type": "String",
+      "Default": "BLOCKED",
+      "AllowedValues": [
+        "BLOCKED",
+        "REVIEWED_READY"
+      ]
+    },
+    "TaskSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id",
+      "Description": "Ingress 8090 only from managed ALB SG; RDS ingress grants this SG only."
+    },
+    "ExecutionRoleArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/.+",
+      "Description": "Scoped image/log/runtime-secret permissions; never database master credentials."
+    },
+    "InfrastructureRoleArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/.+",
+      "Description": "Reviewed ECS Express infrastructure role."
+    },
+    "TaskRoleArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/.+",
+      "Description": "Application role without unnecessary AWS SDK permissions."
+    },
+    "ImageUri": {
+      "Type": "String",
+      "AllowedPattern": "[0-9]{12}\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/.+@sha256:[a-f0-9]{64}",
+      "Description": "Approved ECR image digest; no mutable latest tag."
+    },
+    "DatabaseHost": {
+      "Type": "String",
+      "AllowedPattern": "[a-zA-Z0-9.-]+\\.rds\\.amazonaws\\.com",
+      "Description": "Private RDS DNS hostname; runtime uses verify-full and reviewed CA bundle."
+    },
+    "RuntimeSecretArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:.+",
+      "Description": "Runtime role secret JSON keys username/password, not master/admin."
+    },
+    "AllowedBrowserOrigin": {
+      "Type": "String",
+      "AllowedPattern": "https://[a-zA-Z0-9.-]+",
+      "Description": "Reviewed exact web origin; native clients do not bypass server authorization."
+    },
+    "PublicExpressSubnets": {
+      "Type": "List<AWS::EC2::Subnet::Id>",
+      "Description": "Reviewed public Express subnets in at least two AZs. Express creates internet-facing ALB and public task IPs; task port must accept ALB SG only. RDS remains private."
+    }
+  },
+  "Rules": {
+    "ApprovedRegionOnly": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "AWS::Region"
+              },
+              "us-east-1"
+            ]
+          },
+          "AssertDescription": "Re-review region availability and costs before changing the initial region."
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "CreateReviewedService": {
+      "Fn::And": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "DeploymentApproval"
+            },
+            "EXPLICITLY_APPROVED"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "RuntimeReadiness"
+            },
+            "REVIEWED_READY"
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "ApplicationLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Condition": "CreateReviewedService",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      }
+    },
+    "ExpressService": {
+      "Type": "AWS::ECS::ExpressGatewayService",
+      "Condition": "CreateReviewedService",
+      "Properties": {
+        "Cpu": "1024",
+        "Memory": "2048",
+        "ExecutionRoleArn": {
+          "Ref": "ExecutionRoleArn"
+        },
+        "InfrastructureRoleArn": {
+          "Ref": "InfrastructureRoleArn"
+        },
+        "TaskRoleArn": {
+          "Ref": "TaskRoleArn"
+        },
+        "HealthCheckPath": "/actuator/health/readiness",
+        "NetworkConfiguration": {
+          "Subnets": {
+            "Ref": "PublicExpressSubnets"
+          },
+          "SecurityGroups": [
+            {
+              "Ref": "TaskSecurityGroup"
+            }
+          ]
+        },
+        "PrimaryContainer": {
+          "Image": {
+            "Ref": "ImageUri"
+          },
+          "ContainerPort": 8090,
+          "AwsLogsConfiguration": {
+            "LogGroup": {
+              "Ref": "ApplicationLogs"
+            },
+            "LogStreamPrefix": "tch-synthetic"
+          },
+          "Environment": [
+            {
+              "Name": "SPRING_PROFILES_ACTIVE",
+              "Value": "aws"
+            },
+            {
+              "Name": "TCH_DATABASE_URL",
+              "Value": {
+                "Fn::Sub": "jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem"
+              }
+            },
+            {
+              "Name": "TCH_ALLOWED_ORIGIN",
+              "Value": {
+                "Ref": "AllowedBrowserOrigin"
+              }
+            }
+          ],
+          "Secrets": [
+            {
+              "Name": "TCH_DATABASE_USERNAME",
+              "ValueFrom": {
+                "Fn::Sub": "${RuntimeSecretArn}:username::"
+              }
+            },
+            {
+              "Name": "TCH_DATABASE_PASSWORD",
+              "ValueFrom": {
+                "Fn::Sub": "${RuntimeSecretArn}:password::"
+              }
+            }
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          },
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          }
+        ],
+        "ScalingTarget": {
+          "MinTaskCount": 1,
+          "MaxTaskCount": 1,
+          "AutoScalingMetric": "AVERAGE_CPU",
+          "AutoScalingTargetValue": 60
+        }
+      }
+    }
+  }
+}

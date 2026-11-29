@@ -12,6 +12,19 @@
       "ios": {
         "simulator": false
       }
+    },
+    "testflight": {
+      "extends": "preview",
+      "distribution": "store",
+      "environment": "preview",
+      "autoIncrement": true,
+      "env": {
+        "TCH_BUILD_TARGET": "testflight"
+      },
+      "ios": {
+        "simulator": false,
+        "buildConfiguration": "Release"
+      }
     }
   }
 }

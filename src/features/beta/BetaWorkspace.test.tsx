@@ -7,7 +7,7 @@ import { BetaButton } from "./BetaButton";
 jest.mock("react-native-safe-area-context", () => ({ SafeAreaView: require("react-native").View }));
 jest.mock("./ChildPhoto", () => ({ ChildPhoto: () => null }));
 const account = { id: "owner", email: "test@example.test", displayName: "Test Caregiver" };
-const child = { id: "child", displayName: "Sample Child", birthDate: null, timeZone: "UTC", careSummary: "Fictional notes", revision: 1, hasPhoto: false };
+const child = { id: "child", displayName: "Sample Child", birthDate: null, timeZone: "UTC", careSummary: "Fictional notes", revision: 1, hasPhoto: false, role: "OWNER" as const };
 let screen: ReactTestRenderer;
 let api: jest.Mocked<Pick<BetaApi, "me" | "login" | "logout" | "register" | "children" | "saveChild">>;
 

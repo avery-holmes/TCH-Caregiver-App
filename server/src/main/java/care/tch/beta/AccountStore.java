@@ -1,7 +1,8 @@
 package care.tch.beta;
 
 import java.io.Serializable;
-import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -43,7 +44,7 @@ public class AccountStore implements UserDetailsService {
 
     public void create(String email, String displayName, String passwordHash) {
         jdbc.update("INSERT INTO caregiver_account (id, email, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                UUID.randomUUID(), normalizeEmail(email), displayName.trim(), passwordHash, Instant.now());
+                UUID.randomUUID(), normalizeEmail(email), displayName.trim(), passwordHash, OffsetDateTime.now(ZoneOffset.UTC));
     }
 
     private static String normalizeEmail(String value) { return value.trim().toLowerCase(Locale.ROOT); }
