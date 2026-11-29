@@ -47,5 +47,10 @@ jobs:
           java-version: 21
           cache: maven
           cache-dependency-path: server/pom.xml
-      - name: Verify service
+      - name: Verify disposable PostgreSQL runtime
+        run: docker info
+      - name: Verify service against isolated PostgreSQL (Flyway and authorization)
         run: bash ./mvnw -B -ntp verify
+      - name: Verify prepared container image (no registry push or deployment)
+        working-directory: .
+        run: docker build --tag tch-shared-beta-ci ./server

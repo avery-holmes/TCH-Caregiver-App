@@ -1,63 +1,111 @@
-# Java account and child-profile increment
+# PostgreSQL account and shared-caregiver foundation
 
-Local synthetic testing only. The service binds to `127.0.0.1:8090` and is not hosted. Use fictional names, email addresses, care notes and sample images. No invitations, shared events, email verification/recovery or production deployment are included yet.
+Existing Spring Boot 3.5.16 / Java 21 / JdbcTemplate service, port 8090. Synthetic information only. No feeding controller/service/repository/DTO or feeding table is implemented here; Avery owns that Java assignment and migration V3.
 
-## Run
+## Prerequisites
 
-Requires Java 21. The standard Maven wrapper downloads its pinned Maven distribution on first use and verifies its SHA-256 checksum. Maven Central access is needed to download dependencies. No global Maven installation is required.
+Java 21 and Docker Engine with Compose (for example Docker Desktop with Linux containers). Maven Wrapper downloads and verifies its pinned Maven distribution. Maven Central and Docker Hub are needed for first-time dependencies/images. PostgreSQL 17.12 is pinned for Compose and integration tests; review patches deliberately against the [PostgreSQL version policy](https://www.postgresql.org/support/versioning/).
 
-From the repository root on Windows:
+Docker/PostgreSQL was not installed on the development computer at the initial checkpoint. Install/configure a supported runtime before expecting database commands to work. No H2 fallback is provided.
+
+## Start locally on Windows
+
+From the repository root in PowerShell:
 
 ```powershell
+$env:TCH_DATABASE_URL = 'jdbc:postgresql://localhost:5433/tch_synthetic'
+$env:TCH_DATABASE_USERNAME = 'tch_local'
+$taskPassword = Read-Host 'Local synthetic PostgreSQL password' -AsSecureString
+$env:TCH_DATABASE_PASSWORD = [System.Net.NetworkCredential]::new('', $taskPassword).Password
+docker compose -f server/compose.yaml up -d --wait
 .\scripts\run-server.ps1
 ```
 
-The helper uses the ignored project-local JDK when present, otherwise your configured Java installation. It changes environment variables only for its process; it does not replace your system Java. On another machine, install/configure Java 21 first.
+Keep the password in your local environment/secret manager; do not paste it into chat, logs or GitHub. A fresh Compose volume initializes `tch_synthetic` with user `tch_local`. Changing the environment password does not rotate an existing volume's database password. The app and Compose must use matching credentials. The database port is loopback-only 5433; the service binds loopback-only 8090. Neither is a phone/public endpoint.
 
-Or, from `server/`, with Java 21 configured:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-.\mvnw.cmd verify
-```
-
-On macOS/Linux use `bash ./mvnw spring-boot:run` or `bash ./mvnw verify`. CI runs the latter with Java 21.
-
-In another terminal, start the app from the repository root:
+In another terminal:
 
 ```powershell
 npm ci
 npm run web -- --port 8083
 ```
 
-Open `http://localhost:8083/` (use this hostname, not `127.0.0.1`, for the configured browser origin). Choose **Caregiver account preview**. The default API address is `http://localhost:8090`. `EXPO_PUBLIC_BETA_API_URL` can select another HTTPS API origin; it is public client configuration, never a place for secrets. No hosted environment is configured by this increment.
+Open `http://localhost:8083/`, choose **Caregiver account preview**, and use fictional accounts. The explicit browser origin is localhost, not 127.0.0.1. The API defaults to `http://localhost:8090`; `EXPO_PUBLIC_BETA_API_URL` is public client configuration, never a place for secrets.
 
-## Walkthrough
+On macOS/Linux, from the repository root:
 
-1. Create a fictional caregiver account with a test-only passphrase of 15–64 characters. UTF-8 passwords must also fit BCrypt's 72-byte limit.
-2. Sign in. Registration deliberately does not imply an authenticated session.
-3. Enter a fictional child name, optional birth date (`YYYY-MM-DD`), timezone and optional starting notes. Save.
-4. Add a sample JPEG/PNG under 3 MB and 8 megapixels, with neither dimension over 4096 pixels. Replace/remove it; try an invalid image to see rejection.
-5. Edit starting details. Reload to verify server persistence. A stale revision is rejected rather than overwriting newer details.
-6. Sign out and back in. The saved child and optional photo return. Browser refresh should also restore an unexpired session after entering the account preview.
-7. Sign in as a second fictional account. It must not list, edit or retrieve the first account's child/photo. API integration tests exercise guessed-ID access as well.
+```sh
+export TCH_DATABASE_URL='jdbc:postgresql://localhost:5433/tch_synthetic'
+export TCH_DATABASE_USERNAME='tch_local'
+read -r -s -p 'Local synthetic PostgreSQL password: ' TCH_DATABASE_PASSWORD
+export TCH_DATABASE_PASSWORD
+docker compose -f server/compose.yaml up -d --wait
+cd server
+bash ./mvnw -B -ntp spring-boot:run
+```
 
-**Open offline care demo** remains a separate device-local workflow. Its aliases, care events and sample clinical defaults are never enrolled into an account automatically. Account-created children have no seeded care events or prescribed care plan.
+Stop the database without deleting its volume:
 
-## Storage and sessions
+```powershell
+docker compose -f server/compose.yaml stop
+```
 
-The local H2 database lives in `server/.data/` when started from `server/`. It contains account password hashes, profiles and normalized PNG image bytes. It survives service restarts, is excluded from Git and EAS uploads, and is **not encrypted at rest**. There is no production backup/deletion system. Preserve this folder if you want to retain your fictional test profiles.
+Do not delete a volume or the old `server/.data/` directory as a routine start/stop step.
 
-Authentication uses Spring Security's form-login/session mechanism, BCrypt hashing, session-ID rotation, HttpOnly/SameSite cookies and CSRF-protected mutations. The client stores neither passwords nor session tokens in AsyncStorage. Sessions expire after 30 minutes of inactivity and are lost when the service restarts; the accounts/profiles remain. Cookie `Secure` is enabled in base configuration and disabled only for loopback HTTP development. CORS accepts one explicit configured browser origin, with credentials; no wildcard origin is allowed.
+## Migrations and old H2 data
 
-Owner identity comes from the authenticated server principal. Every child/photo query includes the owner's ID. Incoming owner IDs and unknown JSON properties are rejected. Error responses do not contain passwords or request bodies. A bounded in-memory IP throttle limits local registration/sign-in attempts; restarting the service resets it. This is not distributed abuse protection.
+Flyway is the only schema initializer. V1 creates accounts/profiles with UUIDs, TIMESTAMPTZ and BYTEA photos. V2 creates memberships/invitations and backfills owners for profiles already in a PostgreSQL V1 database. V3 belongs to Avery's feeding implementation and does not exist in this change.
 
-Photos are decoded as JPEG/PNG with byte/pixel limits and re-encoded to PNG, discarding original metadata. They have no public URL and responses use `Cache-Control: no-store`. The app holds display bytes in memory and clears private views on sign-out/session expiry.
+Fresh PostgreSQL starts empty. **Old synthetic H2 files are preserved, never opened/imported/migrated automatically.** They remain ignored under `server/.data/` in the original checkout. Their accounts will not appear in PostgreSQL. Any later export/import requires a separate explicit plan.
 
-## Scope before a shared-family beta
+Flyway clean and automatic baselining are disabled. Do not edit an applied migration to change a deployed schema; coordinate a new migration version. Do not use H2 compatibility mode, schema auto-create or a developer/hosted database as the test database.
 
-This is a browser-validated local increment. Native code bundles can be checked independently; cookie/session lifecycle and photo picking still need physical iPhone/Android testing. On a physical phone, `localhost` points to that phone, so this default cannot connect to the development computer. A reviewed HTTPS deployment, reachable API configuration and native session validation are required before distributing account-enabled phone builds.
+PostgreSQL JDBC accepts OffsetDateTime for TIMESTAMPTZ writes; account/profile timestamps use UTC offsets explicitly. Photo storage uses BYTEA rather than PostgreSQL large-object OIDs.
 
-Next: care-circle membership/invitations, owner/contributor/viewer enforcement, shared events with server author attribution, conflict/retry rules, audit records, verified identity/recovery, data lifecycle/backup, qualified privacy/security review and signed device QA. The design does not assert real-data or HIPAA readiness.
+## Run tests
 
-See [the architecture decision](../docs/decisions/0001-java-account-profile-increment.md) and [shared-care requirements](../docs/SHARED-CARE-DESIGN.md).
+With Docker running, from the repository root:
+
+```powershell
+.\scripts\run-server.ps1 -Task test
+```
+
+Or from `server/` with Java 21 configured:
+
+```powershell
+.\mvnw.cmd -B -ntp verify
+```
+
+On macOS/Linux use `bash ./mvnw -B -ntp verify`. Testcontainers starts a disposable PostgreSQL instance on an allocated port; no TCH_DATABASE_* settings or Compose database are used for integration tests. Missing Docker is a test failure, not a silent skip. The JVM's container is cleaned up by Testcontainers; tests truncate only this disposable database. CI runs these same PostgreSQL tests.
+
+To run only photo sanitization/throttle unit tests when Docker is unavailable (this does **not** verify persistence or sharing):
+
+```powershell
+.\mvnw.cmd -B -ntp '-Dtest=PhotoAndThrottleTest' test
+```
+
+Tests cover existing authentication/CSRF/private access, PostgreSQL migration/backfill/photo/timestamp compatibility, shared roles, expired/replayed/wrong-recipient/replaced/revoked tokens, access revocation in an existing session, concurrent token acceptance, and last-owner protection. No feeding tests are supplied on Avery's behalf.
+
+## Sharing and authorization
+
+Each account signs in independently. One child forms one care circle. Membership is checked server-side for profile, photo and sharing requests:
+
+| Role | Read profile/photo/members | Edit profile/photo | Invite/revoke/change roles | Future event contribution |
+| --- | --- | --- | --- | --- |
+| OWNER | Yes | Yes | Yes | Eligible; feeding API not implemented |
+| CONTRIBUTOR | Yes | No | No | Eligible; feeding API not implemented |
+| VIEWER | Yes | No | No | No |
+
+The one-originally-owned-child limit remains. An account may navigate children shared with it. Original `owner_id` is creation metadata; active membership grants access. Mutations lock the child row to serialize membership changes and prevent removing/demoting the last owner. The server derives the actor from the Spring principal; it never trusts client-supplied author/owner roles.
+
+Owners invite an **already registered account** as CONTRIBUTOR or VIEWER. A 256-bit random token is returned once, hashed with SHA-256 at rest, expires in 24 hours and is accepted once by that recipient's immutable account ID. A replacement invitation revokes older pending tokens. Removing/demoting an owner invalidates their pending issued tokens. Tokens are not put in URL query strings, lists or logs. For synthetic local testing, deliver tokens manually only after confirming the intended test account; no email service is implemented.
+
+Recipient account binding does **not** prove email ownership. Verified identity/email, recovery, audit/lifecycle, durable/shared sessions, abuse controls and a privacy/security review remain release gates before real information. Profile/photo reads reflect permissions on subsequent server requests; previously displayed bytes cannot be retroactively recalled from a device.
+
+## Sessions and hosting boundary
+
+BCrypt, cookie session-ID rotation, HttpOnly cookies, CSRF and the explicit-origin CORS policy remain. No credential/token is stored in AsyncStorage. Base configuration requires secure cookies; loopback HTTP `local`/`test` testing disables Secure only for that local environment. Sessions are currently process-memory sessions, expire after 30 minutes and are lost on restart. Account/profile data persists in PostgreSQL.
+
+The existing startup guard still rejects hosted profiles. This is deliberate: there is no approved hosted endpoint. Before Express Mode deployment, choose/test a shared session store or a constrained single-task synthetic policy, configure proxy-aware HTTPS correctly, private RDS with certificate-verified TLS and least-privilege database users, migration execution, readiness checks, log redaction, backups/restore and network restrictions. See [the milestone plan](../docs/SHARED-BETA-PLAN.md) and [AWS preparation](../docs/AWS-SHARED-BETA.md).
+
+Physical phones cannot reach this loopback API. Browser/Jest/bundle checks do not validate iOS cookies, cold-start login persistence or photo picking. TestFlight needs an approved HTTPS environment, Apple/EAS setup and physical-device validation first.

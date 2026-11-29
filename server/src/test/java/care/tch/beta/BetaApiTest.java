@@ -22,14 +22,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:tch-tests;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa", "spring.datasource.password=",
-    "server.servlet.session.cookie.secure=false", "tch.auth-attempt-limit=1000"
-})
-@ActiveProfiles("test")
-@AutoConfigureMockMvc
-class BetaApiTest {
+class BetaApiTest extends PostgresIntegrationTest {
     private static final String PASSWORD = "fictional-test-passphrase";
     private static final String DETAILS = """
         {"displayName":"Sample Child","birthDate":"2020-01-02","timeZone":"America/New_York","careSummary":"Fictional routine notes"}
@@ -39,8 +32,7 @@ class BetaApiTest {
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach void clearSyntheticData() {
-        jdbc.update("DELETE FROM child_profile");
-        jdbc.update("DELETE FROM caregiver_account");
+        jdbc.execute("TRUNCATE caregiver_account CASCADE");
     }
 
     MockHttpSession account(String email) throws Exception {
