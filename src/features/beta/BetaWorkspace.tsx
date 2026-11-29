@@ -7,6 +7,7 @@ import { AccountForm } from "./AccountForm";
 import { BetaButton } from "./BetaButton";
 import { ChildProfileForm } from "./ChildProfileForm";
 import { ChildPhoto } from "./ChildPhoto";
+import { FeedingPreviewPanel } from "@/features/feedings/FeedingPreviewPanel";
 import { betaStyles as s } from "./betaStyles";
 
 export function BetaWorkspace({ api, onExit }: { api: BetaApi; onExit: () => void }) {
@@ -99,6 +100,7 @@ export function BetaWorkspace({ api, onExit }: { api: BetaApi; onExit: () => voi
             <BetaButton title="Edit child details" secondary disabled={busy} onPress={() => setEditing(true)} />
             <BetaButton title="Reload child profile" secondary disabled={busy} onPress={() => void run(reload)} />
             <ChildPhoto api={api} child={child} busy={busy} run={run} onChanged={reload} onExpired={expire} />
+            <FeedingPreviewPanel key={`${account.id}:${child.id}`} />
             <Text style={s.body}>Your profile is saved in the Java service. Shared care events are not connected to this account yet. The offline demo remains available separately.</Text>
           </View>}
       </>}
