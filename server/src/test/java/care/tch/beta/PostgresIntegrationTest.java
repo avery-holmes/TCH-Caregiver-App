@@ -14,7 +14,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 abstract class PostgresIntegrationTest {
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17.12-bookworm");
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17.12-bookworm")
+        .withCommand("postgres", "-c", "lock_timeout=10000", "-c", "statement_timeout=15000");
 
     @DynamicPropertySource
     static void postgresProperties(DynamicPropertyRegistry properties) {

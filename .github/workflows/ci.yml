@@ -8,10 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   typecheck:
     name: TypeScript and Jest Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,6 +39,7 @@ jobs:
   java-api:
     name: Java API and access-control tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: server
@@ -51,6 +57,18 @@ jobs:
         run: docker info
       - name: Verify service against isolated PostgreSQL (Flyway and authorization)
         run: bash ./mvnw -B -ntp verify
+      - name: Summarize Java test results
+        if: ${{ always() }}
+        working-directory: .
+        run: python3 .github/scripts/summarize_java_tests.py
+      - name: Retain synthetic Java test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-test-results-${{ github.run_attempt }}
+          path: server/target/surefire-reports/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify prepared container image (no registry push or deployment)
         working-directory: .
         run: docker build --tag tch-shared-beta-ci ./server
