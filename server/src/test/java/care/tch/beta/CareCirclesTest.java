@@ -39,18 +39,18 @@ class CareCirclesTest extends CareCircleTestSupport {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(); ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", bytes);
         mvc.perform(multipart("/api/children/" + child + "/photo").file(new MockMultipartFile("photo", "fictional.png", "image/png", bytes.toByteArray()))
             .session(owner).with(csrf()).with(r -> { r.setMethod("PUT"); return r; })).andExpect(status().isNoContent());
-            String email = role.toLowerCase() + "@example.test"; var member = account(email);
-            assertThat(accept(member, invite(owner, child, email, role).get("token").asText())).isEqualTo(204);
-            mvc.perform(get("/api/children/" + child + "/photo").session(member)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
-            mvc.perform(get("/api/children/" + child + "/members").session(member)).andExpect(status().isOk());
-            mvc.perform(put("/api/children/" + child).session(member).with(csrf()).contentType("application/json").content("{\"details\":" + DETAILS + ",\"revision\":2}"))
-                .andExpect(status().isForbidden());
-            mvc.perform(delete("/api/children/" + child + "/photo").session(member).with(csrf())).andExpect(status().isForbidden());
-            mvc.perform(multipart("/api/children/" + child + "/photo").file(new MockMultipartFile("photo", bytes.toByteArray())).session(member).with(csrf())
-                .with(r -> { r.setMethod("PUT"); return r; })).andExpect(status().isForbidden());
-            mvc.perform(post("/api/children/" + child + "/invitations").session(member).with(csrf()).contentType("application/json").content("{\"recipientEmail\":\"missing@example.test\",\"role\":\"VIEWER\"}"))
-                .andExpect(status().isForbidden());
-            mvc.perform(get("/api/children/" + child + "/invitations").session(member)).andExpect(status().isForbidden());
+        String email = role.toLowerCase() + "@example.test"; var member = account(email);
+        assertThat(accept(member, invite(owner, child, email, role).get("token").asText())).isEqualTo(204);
+        mvc.perform(get("/api/children/" + child + "/photo").session(member)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(get("/api/children/" + child + "/members").session(member)).andExpect(status().isOk());
+        mvc.perform(put("/api/children/" + child).session(member).with(csrf()).contentType("application/json").content("{\"details\":" + DETAILS + ",\"revision\":2}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/children/" + child + "/photo").session(member).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/children/" + child + "/photo").file(new MockMultipartFile("photo", bytes.toByteArray())).session(member).with(csrf())
+            .with(r -> { r.setMethod("PUT"); return r; })).andExpect(status().isForbidden());
+        mvc.perform(post("/api/children/" + child + "/invitations").session(member).with(csrf()).contentType("application/json").content("{\"recipientEmail\":\"missing@example.test\",\"role\":\"VIEWER\"}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(get("/api/children/" + child + "/invitations").session(member)).andExpect(status().isForbidden());
     }
 
     @Test void expiredRevokedAndReplacedInvitationsCannotBeAccepted() throws Exception {

@@ -17,8 +17,8 @@ Date: 2026-11-29. This plan supersedes the earlier H2/owner-only release directi
 
 | Owner | Files / responsibilities |
 | --- | --- |
-| Avery, Java learning chat | `server/src/main/java/care/tch/beta/FeedingRepository.java`, `FeedingService.java`, `FeedingController.java`; feeding request/response records (names chosen in the learning chat); all feeding-specific Java tests; `server/src/main/resources/db/migration/V3__create_feeding_event.sql` after contract agreement |
-| Codex | `server/pom.xml`; application profiles; V1 core and V2 membership/invitation migrations; PostgreSQL test support; existing account/profile/photo persistence compatibility; care-circle authorization and invitation infrastructure; their tests |
+| Avery, Java learning chat | `server/src/main/java/care/tch/beta/FeedingRepository.java`, `FeedingService.java`, `FeedingController.java`, `FeedingRequest.java`; response records chosen in the learning chat; existing `FeedingServiceTest.java`; `server/src/main/resources/db/migration/V3__create_feeding_event.sql` after contract agreement. Updated 2026-12-13: his temporary `/api/feedings/validate` endpoint remains his implementation |
+| Codex | `server/pom.xml`; application profiles; V1 core and V2 membership/invitation migrations; PostgreSQL test support; existing account/profile/photo persistence compatibility; care-circle authorization and invitation infrastructure; broader automated testing/CI. New feeding integration/API/database test classes follow review of Avery's committed feature; do not edit/duplicate his implementation or existing local unit tests |
 | Codex | Authenticated shared-child selection and invitation/member UI; explicit permission/failure states; frontend tests; provisional feeding contract documentation, without an endpoint adapter until agreement |
 | Codex, proposal only | Container files, AWS architecture/IaC proposal and cost model; TestFlight-compatible EAS configuration and physical-device test checklist |
 | Explicit user approval | Any paid resources, public endpoints/deployment, EAS builds/submission/distribution, real-data release |

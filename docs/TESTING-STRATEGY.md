@@ -1,0 +1,65 @@
+# TCH automated testing responsibilities and strategy
+
+Updated 2026-12-13. Synthetic test data only. This document and the current feeding contract supersede earlier handoffs that assigned every feeding-specific test to the Java-learning track.
+
+## Responsibilities
+
+Avery owns the feeding controller, service, repository, request/response Java records, validation-only `/api/feedings/validate` lesson and future V3 feeding migration. His existing `FeedingServiceTest.java` and working/staged edits in `feature/feeding-java` remain untouched. Codex owns shared test infrastructure, broader JUnit/API/security/database tests, CI, frontend adapters/tests and deployment preparation. New feeding integration tests wait for review of Avery's safely committed/pushed API; no shadow implementation or invented endpoint is allowed.
+
+Codex changes stay on separate branches/PRs. Current hardening branch `codex/postgres-test-hardening` is based on `codex/postgresql-shared-beta` at `5068c17` (draft #23). No automatic merge, rebase of the learner worktree, data import, paid resource creation, endpoint deployment or distribution.
+
+## Test layers
+
+| Layer | Scope | Keep it focused |
+| --- | --- | --- |
+| Pure JUnit | Domain/representation logic and small helpers | Representative valid, invalid and boundary cases; preserve Avery's learning unit tests |
+| Spring MockMvc + real PostgreSQL | Existing API, principal/CSRF checks, role enforcement, persistence and transactions | Public operations plus committed database invariants; do not mock JdbcTemplate to claim persistence |
+| PostgreSQL migration | V1 → V2 preservation/backfill, types, timestamps and bytes | Explicit target V2; never assumes later application migrations are absent globally |
+| Synthetic backup/restore | pg_dump/pg_restore into a second disposable database; profile, photo, timestamps, owner access and Flyway metadata | No developer/RDS database; not an RDS snapshot/PITR, encryption or production RPO/RTO claim |
+| Concurrency | Duplicate acceptance, last-owner changes, acceptance versus revocation/issuer demotion | Observe actual database lock waiters before releasing requests; bounded futures and worker cleanup |
+| Real loopback HTTP | Embedded server with independent cookie jars, session rotation/restoration and CSRF logout | Complements MockMvc; does not establish native-device persistence or multi-task session durability |
+| React Native/Jest | Existing form/history, permissions, loading/retry, account switching and adapters | No assumed feeding server persistence; frontend remains unchanged during contract review |
+| CI/container | Java 21/Maven/PostgreSQL, TypeScript/Jest, prepared Docker build | No registry push/deployment; retain diagnostic results even when a test fails |
+
+Use parameterized tests for meaningful policy dimensions (contributor/viewer roles, mutation kinds, owner removal/demotion). Give each case a readable name and independent fixture. Avoid combinatorial input explosions, duplicate tests of the same branch, mocks that mirror implementation, percentage-only coverage gates, and API assertions against an endpoint not yet implemented.
+
+## PostgreSQL isolation and concurrency
+
+`PostgresIntegrationTest` starts one disposable PostgreSQL 17.12 container for the test JVM. It does not accept a developer/hosted database URL. Docker is required; absence is a failure, never an H2 fallback or silent skip. Spring contexts share that test container; JUnit method/class parallelism is explicitly disabled because fixtures truncate its synthetic data. Individual race tests create their own bounded workers.
+
+PostgreSQL lock/statement timeouts bound failed requests. `PostgresRace` holds the child row, launches operations and observes `pg_blocking_pids` (including queued indirect waiters) before releasing the gate. It checks outcomes consistent with whichever transaction commits first; it does not assume a particular winner or use arbitrary sleeps to claim overlap. Duplicate acceptance uses two signed-in sessions for the same recipient, avoiding shared mock-CSRF state.
+
+Rollback tests inject temporary constraints only into disposable PostgreSQL, remove them in finally blocks, and assert that earlier writes rolled back. Cases cover failed owner-membership insertion, conflicting invitation acceptance, failed replacement-token insertion, and failure after an issuer's membership is changed/removed. Tests prove original tokens/roles remain usable/unchanged where the transaction fails. These are not production constraints or migrations.
+
+`PostgresBackupRestoreTest` creates an isolated V1/V2 schema with fictional data, dumps it using PostgreSQL's own tools and restores it into another empty database in that same disposable container. It verifies identity/profile bytes, timezone-preserving timestamps, owner membership and Flyway history, then removes its generated schema/database. The archive never leaves the test container. An actual approved RDS encrypted backup/PITR/restore drill remains necessary before hosting real information.
+
+The migration regression fixture `src/test/resources/db/future-probe/V900__future_migration_probe.sql` is unrelated to feeding and outside the application's default Flyway location. Only the bounded migration test opts into it. V3 remains Avery's; the test preserves its original assertions for the V1/V2 schema even when future migrations are discoverable.
+
+## Commands and reporting
+
+With Java 21 and Docker, from `server/`:
+
+```powershell
+.\mvnw.cmd -B -ntp verify
+```
+
+On macOS/Linux: `bash ./mvnw -B -ntp verify`. Use the existing root `scripts/run-server.ps1 -Task test` helper where Java 21 is configured. Without Docker, a compile/non-database check is possible but must be labeled accurately:
+
+```powershell
+.\mvnw.cmd -B -ntp '-Dtest=PhotoAndThrottleTest' test
+```
+
+This compiles test sources and runs two existing unit tests; it does not execute PostgreSQL integration tests. From the app root, run `npm run typecheck` and `npm test -- --ci --runInBand` for frontend regressions.
+
+CI runs full Maven verify against disposable PostgreSQL, TypeScript/Jest and the prepared container build. Workflow/job time bounds and cancellation of obsolete runs keep failures bounded. A counts-only Java summary appears in the job summary; synthetic Surefire XML reports are retained seven days, including on test failures. Do not add real credentials, user data, request bodies or private fixtures to tests/reports. CI only has repository read permission and does not deploy.
+
+For each PR, report the exact commit/check run, executed commands, test/suite counts, skips/failures, environment limits, source boundaries and remaining gates. Keep local compilation/unit results distinct from CI PostgreSQL execution. Never add Avery's reported 12 local tests to the shared count until his actual feature is integrated and run.
+
+## Integration and hosting gates
+
+1. Continue hardening existing profile/sharing infrastructure independently of feeding implementation.
+2. Review the field/meaning/representation differences in `FEEDING-API-CONTRACT.md`, including delivered versus programmed quantity, optional rates and zero values.
+3. Avery commits/pushes his implementation, then coordinates a reviewed integration base with PostgreSQL V1/V2. Codex does not manipulate his working tree.
+4. Add API/database tests against the agreed feature, including no writes for validation-only requests, child/member isolation for future persisted events, author attribution and idempotency. Implement none of his core feature on his behalf.
+5. Resolve hosted session storage/canary behavior, runtime startup/readiness, TLS/CA/proxy/secret bootstrap, least-privilege DB roles, and backup/restore before any approved deployment. Real HTTP tests of the local cookie lifecycle do not solve those deployment requirements.
+6. Physical iPhone/EAS/Apple checks, tester distribution and real-data approval remain separate gates. See `AWS-SHARED-BETA.md` and `TESTFLIGHT-READINESS.md`; existing dated cost estimates are not refreshed or approved by this testing change.
