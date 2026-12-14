@@ -58,7 +58,7 @@ For each PR, report the exact commit/check run, executed commands, test/suite co
 ## Integration and hosting gates
 
 1. Continue hardening existing profile/sharing infrastructure independently of feeding implementation.
-2. Review the field/meaning/representation differences in `FEEDING-API-CONTRACT.md`, including delivered versus programmed quantity, optional rates and zero values.
+2. Use the agreed `FEEDING-API-CONTRACT.md`: learning dose is programmed volume; persistent delivered/programmed quantities remain separate; optional positive rate, zero delivered volume without completion inference, decimal strings and validation-only boolean responses are established. Pure adapters remain disconnected from the current UI and endpoints.
 3. Avery commits/pushes his implementation, then coordinates a reviewed integration base with PostgreSQL V1/V2. Codex does not manipulate his working tree.
 4. Add API/database tests against the agreed feature, including no writes for validation-only requests, child/member isolation for future persisted events, author attribution and idempotency. Implement none of his core feature on his behalf.
 5. Resolve hosted session storage/canary behavior, runtime startup/readiness, TLS/CA/proxy/secret bootstrap, least-privilege DB roles, and backup/restore before any approved deployment. Real HTTP tests of the local cookie lifecycle do not solve those deployment requirements.
