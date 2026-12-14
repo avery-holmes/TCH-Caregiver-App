@@ -82,6 +82,9 @@ jobs:
         run: docker info
       - name: Verify service against isolated PostgreSQL (Flyway and authorization)
         run: bash ./mvnw -B -ntp verify
+      - name: Verify preparation stays outside the runtime archive
+        working-directory: .
+        run: python3 .github/scripts/check_runtime_archive.py
       - name: Summarize Java test results
         if: ${{ always() }}
         working-directory: .

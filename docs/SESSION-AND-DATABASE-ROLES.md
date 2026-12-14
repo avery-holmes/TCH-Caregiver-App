@@ -6,7 +6,7 @@ Prepared 2026-12-14. Tested preparation for a synthetic beta, not an enabled hos
 
 Use Spring Session JDBC with PostgreSQL and a separate session schema/connection identity, avoiding another hosted datastore for the initial synthetic beta. This still requires servlet integration, safe principal storage, cookies, CSRF and device testing before runtime enablement.
 
-The existing Boot 3.5.16 build manages Spring Session JDBC **3.5.7** and build-helper **3.6.1**. Both are enabled only in the opt-in **Maven test profile** `session-preparation`; the session dependency is test-scoped. This is not a Spring hosted profile. Tests directly construct independent repositories without a Boot application or authentication replacement. Separate class/report directories avoid contaminating normal test discovery. Normal runtime dependencies remain unchanged.
+The existing Boot 3.5.16 build manages Spring Session JDBC **3.5.7** and build-helper **3.6.1**. Both are enabled only in the opt-in **Maven test profile** `session-preparation`; the session dependency is test-scoped. This is not a Spring hosted profile. Tests directly construct independent repositories without a Boot application or authentication replacement. Separate class/report directories avoid contaminating normal test discovery. Normal runtime dependencies remain unchanged; CI also inspects the packaged archive to reject leaked session libraries, preparation tests or bootstrap references.
 
 ## Proposed identities
 

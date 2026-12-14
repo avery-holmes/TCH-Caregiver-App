@@ -35,8 +35,7 @@ class DatabaseRolePreparationTest {
         fixture.bootstrap();
         DataSource migrator = fixture.login("tch_migrator", "public");
         denied(migrator, "CREATE TABLE public.unowned_probe (id int)");
-        fixture.migrateV2();
-        var jdbc = new JdbcTemplate(fixture.admin);
+        var jdbc = new JdbcTemplate(fixture.migrateV2());
         assertThat(jdbc.queryForList("SELECT DISTINCT pg_get_userbyid(relowner) FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'", String.class)).containsExactly("tch_schema_owner");
         assertThat(jdbc.queryForList("SELECT version FROM public.flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank", String.class)).containsExactly("1", "2");
     }
