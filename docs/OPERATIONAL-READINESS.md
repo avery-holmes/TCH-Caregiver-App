@@ -2,6 +2,8 @@
 
 Updated 2026-12-13. These are offline proposals and tests, **not deployment approval**. No AWS credentials, account validation, provisioning, image push, paid resources, or patient data are involved. Static checks cannot verify actual network isolation, permissions, service quotas, recovery, or hosted application behavior.
 
+Additional preparation 2026-12-14: [shared sessions and database roles](SESSION-AND-DATABASE-ROLES.md) defines restricted identities, disposable-only bootstrap SQL, permission tests and an isolated session repository proof. No hosted session/bootstrap is enabled. The runtime secret seed names proposed login `tch_app_login_a`; its NOLOGIN group is `tch_runtime`.
+
 ## Prepared artifacts
 
 | Artifact | Prepared behavior | Still required |
@@ -15,7 +17,7 @@ All proposed resources and outputs require **both** explicit approval and review
 
 The data proposal imports network and KMS resources rather than assuming subnet IDs prove isolation. Supply two isolated DB subnets across AZs with reviewed route tables, a dedicated VPC and app/migration security groups. Database ingress accepts only those two groups on TCP 5432. Its explicit narrow egress avoids a default allow-all rule; stateful response traffic does not need a separate outbound rule. Review any engine/extension outbound requirement separately. App tasks must accept ingress only from the managed ALB SG, despite Express public task interfaces. No public database or developer-IP rule is proposed.
 
-The proposal creates an RDS-managed administrative secret and a separately generated `tch_runtime` secret. **Generating a secret does not create a PostgreSQL role or grants.** A reviewed bootstrap/migration task must create separate migration/runtime roles, grant only required access, synchronize credentials and define rotation/recovery. The runtime task must never receive master credentials or DDL privileges. Avoid printing secret values, embedding them in SQL/scripts, or exposing them through outputs/CI. Outputs contain only the DB hostname, runtime secret ARN and repository URI.
+The proposal creates an RDS-managed administrative secret and a separately generated runtime-login secret. **Generating a secret does not create a PostgreSQL role or grants.** A reviewed bootstrap/migration task must create separate migration/runtime roles, grant only required access, synchronize credentials and define rotation/recovery. The runtime task must never receive master credentials or DDL privileges. Avoid printing secret values, embedding them in SQL/scripts, or exposing them through outputs/CI. Outputs contain only the DB hostname, runtime secret ARN and repository URI.
 
 ECR tagged releases are immutable and retained; lifecycle expiry applies only to untagged images after 14 days. Registry-level scanning must be reviewed before any image push. This proposal deliberately does not claim scanning is configured through the deprecated per-repository scanning property. Retained repositories, secrets, snapshots, logs and automated backups still incur charges after other resources stop; deletion protection and retention are recovery controls, not a cost cap. Review an approved teardown/retention plan separately.
 

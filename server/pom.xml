@@ -12,7 +12,10 @@
   <artifactId>tch-beta-service</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <name>TCH synthetic beta service</name>
-  <properties><java.version>21</java.version></properties>
+  <properties>
+    <java.version>21</java.version>
+    <tch.test-output-directory>${project.build.directory}/test-classes</tch.test-output-directory>
+  </properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
@@ -25,7 +28,41 @@
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
   </dependencies>
-  <build><plugins>
+  <build>
+    <testOutputDirectory>${tch.test-output-directory}</testOutputDirectory>
+    <testResources>
+      <testResource><directory>src/test/resources</directory></testResource>
+      <testResource><directory>../infra/postgres</directory><targetPath>operations</targetPath></testResource>
+    </testResources>
+    <plugins>
     <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
   </plugins></build>
+  <!-- Opt-in store proof only. No Spring Session dependency in normal runtime/builds. -->
+  <profiles>
+    <profile>
+      <id>session-preparation</id>
+      <properties><tch.test-output-directory>${project.build.directory}/session-preparation-test-classes</tch.test-output-directory></properties>
+      <dependencies>
+        <dependency><groupId>org.springframework.session</groupId><artifactId>spring-session-jdbc</artifactId><scope>test</scope></dependency>
+      </dependencies>
+      <build>
+        <plugins>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId>
+          <executions><execution>
+            <id>session-preparation-tests</id><phase>generate-test-sources</phase>
+            <goals><goal>add-test-source</goal></goals>
+            <configuration><sources><source>src/session-preparation/java</source></sources></configuration>
+          </execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <includes><include>**/JdbcSharedSessionPreparationTest.java</include></includes>
+            <reportsDirectory>${project.build.directory}/session-preparation-reports</reportsDirectory>
+          </configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
 </project>

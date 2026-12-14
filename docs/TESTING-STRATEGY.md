@@ -21,6 +21,8 @@ Codex changes stay on separate branches/PRs. Current hardening branch `codex/pos
 | React Native/Jest | Existing form/history, permissions, loading/retry, account switching and adapters | No assumed feeding server persistence; frontend remains unchanged during contract review |
 | CI/container | Java 21/Maven/PostgreSQL, TypeScript/Jest, prepared Docker build | No registry push/deployment; retain diagnostic results even when a test fails |
 | Infrastructure preparation | Offline CloudFormation schema lint, gate truth tables and unsafe-proposal regression tests | No account credentials or provisioning; static success never means deployment-ready |
+| Database-role preparation | Fresh guarded targets, non-superuser bootstrap, restricted logins, migrations, DML and denied privileges | No existing-role reconciliation, future-table grants or hosted activation |
+| Shared-session repository preparation | Opt-in test-only JDBC profile; independent repositories, expiry, deletion, index and stale snapshots | Separate from HTTP/filter integration; normal runtime retains memory sessions |
 
 Use parameterized tests for meaningful policy dimensions (contributor/viewer roles, mutation kinds, owner removal/demotion). Give each case a readable name and independent fixture. Avoid combinatorial input explosions, duplicate tests of the same branch, mocks that mirror implementation, percentage-only coverage gates, and API assertions against an endpoint not yet implemented.
 
@@ -57,6 +59,8 @@ CI runs full Maven verify against disposable PostgreSQL, TypeScript/Jest and the
 For each PR, report the exact commit/check run, executed commands, test/suite counts, skips/failures, environment limits, source boundaries and remaining gates. Keep local compilation/unit results distinct from CI PostgreSQL execution. Never add Avery's reported 12 local tests to the shared count until his actual feature is integrated and run.
 
 Run `node --test infra/aws/verify-proposals.test.mjs` and `node infra/aws/verify-proposals.mjs` for offline infrastructure guardrails. CI also runs pinned `cfn-lint` against both checked-in proposals; see `OPERATIONAL-READINESS.md` for isolated installation and the intentionally blocked release-check mode.
+
+Normal Maven tests include `DatabaseRolePreparationTest`. Run `bash ./mvnw -B -ntp -Psession-preparation test` from `server/` for the separate session repository proof. CI reports it separately; see `SESSION-AND-DATABASE-ROLES.md` for ownership, security and integration limits. No learner feeding test is included in these counts.
 
 ## Integration and hosting gates
 

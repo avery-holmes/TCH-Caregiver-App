@@ -36,7 +36,7 @@ const regressions = [
   ['TLS requirement removed', (p) => { p.data.Resources.DatabaseParameters.Properties.Parameters['rds.force_ssl'] = '0'; }, /TLS-required/],
   ['broad database ingress', (p) => { p.data.Resources.DatabaseSecurityGroup.Properties.SecurityGroupIngress.push({ IpProtocol: 'tcp', FromPort: 5432, ToPort: 5432, CidrIp: '0.0.0.0/0' }); }, /only app and migration/],
   ['embedded master password', (p) => { p.data.Resources.Database.Properties.MasterUserPassword = 'fictional-test-password'; }, /managed master/],
-  ['embedded runtime password', (p) => { p.data.Resources.RuntimeDatabaseSecret.Properties.GenerateSecretString.SecretStringTemplate = JSON.stringify({ username: 'tch_runtime', password: 'fictional-test-password' }); }, /never embed a password/],
+  ['embedded runtime password', (p) => { const target = p.data.Resources.RuntimeDatabaseSecret.Properties.GenerateSecretString; target.SecretStringTemplate = JSON.stringify({ ...JSON.parse(target.SecretStringTemplate), password: 'fictional-test-password' }); }, /never embed a password/],
   ['plaintext app credential', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.push({ Name: 'TCH_DATABASE_PASSWORD', Value: 'fictional-test-password' }); }, /environment literals/],
   ['mutable release tags', (p) => { p.data.Resources.Images.Properties.ImageTagMutability = 'MUTABLE'; }, /immutable, encrypted/],
   ['force-deleted repository', (p) => { p.data.Resources.Images.Properties.EmptyOnDelete = true; }, /immutable, encrypted/],
