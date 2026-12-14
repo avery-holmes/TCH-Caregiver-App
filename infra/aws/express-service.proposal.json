@@ -4,7 +4,7 @@
   "Metadata": {
     "TCH::ReviewStatus": {
       "status": "NOT_DEPLOYMENT_READY",
-      "reviewDate": "2026-11-29",
+      "reviewDate": "2026-12-13",
       "plan": "docs/AWS-SHARED-BETA.md",
       "blockedBy": [
         "Explicit paid-resource and deployment approval",
@@ -110,6 +110,14 @@
               "Ref": "RuntimeReadiness"
             },
             "REVIEWED_READY"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AWS::Region"
+            },
+            "us-east-1"
           ]
         }
       ]
