@@ -13,6 +13,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  infrastructure:
+    name: Infrastructure proposal safety (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test proposal guardrails
+        run: node --test infra/aws/verify-proposals.test.mjs
+      - name: Inspect static preparation (deployment stays blocked)
+        run: node infra/aws/verify-proposals.mjs
+      - name: Set up isolated schema-validation tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate CloudFormation schemas without AWS credentials
+        run: |
+          python -m venv "$RUNNER_TEMP/tch-cfn-lint"
+          "$RUNNER_TEMP/tch-cfn-lint/bin/python" -m pip install -r infra/aws/requirements-ci.txt
+          "$RUNNER_TEMP/tch-cfn-lint/bin/cfn-lint" --regions us-east-1 --template infra/aws/express-service.proposal.json infra/aws/data-image.proposal.json
+
   typecheck:
     name: TypeScript and Jest Checks
     runs-on: ubuntu-latest

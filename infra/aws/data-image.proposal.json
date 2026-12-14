@@ -1,0 +1,316 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "PROPOSAL ONLY: TCH private synthetic PostgreSQL and ECR foundation. All resources require approval and runtime/network review. Nothing is provisioned by this file.",
+  "Metadata": {
+    "TCH::ReviewStatus": {
+      "status": "NOT_DEPLOYMENT_READY",
+      "reviewDate": "2026-12-13",
+      "plan": "docs/OPERATIONAL-READINESS.md",
+      "blockedBy": [
+        "Explicit cloud expenditure/deployment approval",
+        "Reviewed isolated database subnets and application/migration security groups",
+        "Reviewed KMS key permissions, exact RDS version/class availability and costs",
+        "Separate migration/runtime role bootstrap and secret rotation",
+        "Registry-level image scanning review before image push",
+        "Approved RDS backup/PITR/restore drill; synthetic local restore is not equivalent"
+      ]
+    }
+  },
+  "Parameters": {
+    "DeploymentApproval": {
+      "Type": "String",
+      "Default": "NOT_APPROVED",
+      "AllowedValues": [
+        "NOT_APPROVED",
+        "EXPLICITLY_APPROVED"
+      ]
+    },
+    "RuntimeReadiness": {
+      "Type": "String",
+      "Default": "BLOCKED",
+      "AllowedValues": [
+        "BLOCKED",
+        "REVIEWED_READY"
+      ]
+    },
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id",
+      "Description": "Reviewed dedicated VPC."
+    },
+    "IsolatedDatabaseSubnets": {
+      "Type": "List<AWS::EC2::Subnet::Id>",
+      "Description": "At least two reviewed isolated subnets across AZs; no internet default route. IDs alone do not prove isolation."
+    },
+    "ApplicationSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id",
+      "Description": "Reviewed application task security group; no public direct application ingress."
+    },
+    "MigrationSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id",
+      "Description": "Reviewed one-off migration task security group, not a developer/public CIDR."
+    },
+    "EncryptionKeyArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:kms:us-east-1:[0-9]{12}:key/[a-fA-F0-9-]+",
+      "Description": "Existing reviewed KMS key with appropriate RDS/Secrets permissions. No key/role is created automatically."
+    },
+    "PostgresEngineVersion": {
+      "Type": "String",
+      "AllowedPattern": "17\\.[0-9]+",
+      "Description": "Exact supported PostgreSQL 17 minor verified in us-east-1 before approval; no guessed version/default."
+    },
+    "DatabaseClass": {
+      "Type": "String",
+      "Default": "db.t4g.micro",
+      "AllowedValues": [
+        "db.t4g.micro",
+        "db.t4g.small"
+      ],
+      "Description": "Synthetic Single-AZ sizing, availability and costs require review."
+    }
+  },
+  "Conditions": {
+    "CreateReviewedDataResources": {
+      "Fn::And": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "DeploymentApproval"
+            },
+            "EXPLICITLY_APPROVED"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "RuntimeReadiness"
+            },
+            "REVIEWED_READY"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AWS::Region"
+            },
+            "us-east-1"
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "DatabaseSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Condition": "CreateReviewedDataResources",
+      "Properties": {
+        "GroupDescription": "TCH private PostgreSQL: app and migration task SGs only",
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 5432,
+            "ToPort": 5432,
+            "SourceSecurityGroupId": {
+              "Ref": "ApplicationSecurityGroup"
+            }
+          },
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 5432,
+            "ToPort": 5432,
+            "SourceSecurityGroupId": {
+              "Ref": "MigrationSecurityGroup"
+            }
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 5432,
+            "ToPort": 5432,
+            "DestinationSecurityGroupId": {
+              "Ref": "ApplicationSecurityGroup"
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          },
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          }
+        ]
+      }
+    },
+    "DatabaseSubnetGroup": {
+      "Type": "AWS::RDS::DBSubnetGroup",
+      "Condition": "CreateReviewedDataResources",
+      "Properties": {
+        "DBSubnetGroupDescription": "Reviewed isolated database subnets",
+        "SubnetIds": {
+          "Ref": "IsolatedDatabaseSubnets"
+        }
+      }
+    },
+    "DatabaseParameters": {
+      "Type": "AWS::RDS::DBParameterGroup",
+      "Condition": "CreateReviewedDataResources",
+      "Properties": {
+        "Description": "TCH PostgreSQL 17 requires TLS",
+        "Family": "postgres17",
+        "Parameters": {
+          "rds.force_ssl": "1"
+        }
+      }
+    },
+    "Database": {
+      "Type": "AWS::RDS::DBInstance",
+      "Condition": "CreateReviewedDataResources",
+      "DeletionPolicy": "Snapshot",
+      "UpdateReplacePolicy": "Snapshot",
+      "Properties": {
+        "Engine": "postgres",
+        "EngineVersion": {
+          "Ref": "PostgresEngineVersion"
+        },
+        "DBInstanceClass": {
+          "Ref": "DatabaseClass"
+        },
+        "DBName": "tch_beta",
+        "AllocatedStorage": "20",
+        "MaxAllocatedStorage": 100,
+        "StorageType": "gp3",
+        "StorageEncrypted": true,
+        "KmsKeyId": {
+          "Ref": "EncryptionKeyArn"
+        },
+        "PubliclyAccessible": false,
+        "MultiAZ": false,
+        "DeletionProtection": true,
+        "BackupRetentionPeriod": 7,
+        "CopyTagsToSnapshot": true,
+        "AutoMinorVersionUpgrade": true,
+        "DBSubnetGroupName": {
+          "Ref": "DatabaseSubnetGroup"
+        },
+        "DBParameterGroupName": {
+          "Ref": "DatabaseParameters"
+        },
+        "VPCSecurityGroups": [
+          {
+            "Fn::GetAtt": [
+              "DatabaseSecurityGroup",
+              "GroupId"
+            ]
+          }
+        ],
+        "MasterUsername": "tch_admin",
+        "ManageMasterUserPassword": true,
+        "MasterUserSecret": {
+          "KmsKeyId": {
+            "Ref": "EncryptionKeyArn"
+          }
+        },
+        "EnableCloudwatchLogsExports": [
+          "postgresql"
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          },
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          }
+        ]
+      }
+    },
+    "RuntimeDatabaseSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Condition": "CreateReviewedDataResources",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "TCH runtime credential proposal; role/grants/rotation must be bootstrapped separately",
+        "KmsKeyId": {
+          "Ref": "EncryptionKeyArn"
+        },
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"tch_runtime\"}",
+          "GenerateStringKey": "password",
+          "PasswordLength": 32,
+          "ExcludePunctuation": true
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          },
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          }
+        ]
+      }
+    },
+    "Images": {
+      "Type": "AWS::ECR::Repository",
+      "Condition": "CreateReviewedDataResources",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "ImageTagMutability": "IMMUTABLE",
+        "EmptyOnDelete": false,
+        "EncryptionConfiguration": {
+          "EncryptionType": "AES256"
+        },
+        "LifecyclePolicy": {
+          "LifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Expire only untagged images after 14 days; retain immutable release tags\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":14},\"action\":{\"type\":\"expire\"}}]}"
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          },
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "DatabaseHost": {
+      "Condition": "CreateReviewedDataResources",
+      "Value": {
+        "Fn::GetAtt": [
+          "Database",
+          "Endpoint.Address"
+        ]
+      }
+    },
+    "RuntimeSecretArn": {
+      "Condition": "CreateReviewedDataResources",
+      "Value": {
+        "Ref": "RuntimeDatabaseSecret"
+      }
+    },
+    "ImageRepositoryUri": {
+      "Condition": "CreateReviewedDataResources",
+      "Value": {
+        "Fn::GetAtt": [
+          "Images",
+          "RepositoryUri"
+        ]
+      }
+    }
+  }
+}

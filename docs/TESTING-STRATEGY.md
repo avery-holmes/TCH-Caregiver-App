@@ -20,6 +20,7 @@ Codex changes stay on separate branches/PRs. Current hardening branch `codex/pos
 | Real loopback HTTP | Embedded server with independent cookie jars, session rotation/restoration and CSRF logout | Complements MockMvc; does not establish native-device persistence or multi-task session durability |
 | React Native/Jest | Existing form/history, permissions, loading/retry, account switching and adapters | No assumed feeding server persistence; frontend remains unchanged during contract review |
 | CI/container | Java 21/Maven/PostgreSQL, TypeScript/Jest, prepared Docker build | No registry push/deployment; retain diagnostic results even when a test fails |
+| Infrastructure preparation | Offline CloudFormation schema lint, gate truth tables and unsafe-proposal regression tests | No account credentials or provisioning; static success never means deployment-ready |
 
 Use parameterized tests for meaningful policy dimensions (contributor/viewer roles, mutation kinds, owner removal/demotion). Give each case a readable name and independent fixture. Avoid combinatorial input explosions, duplicate tests of the same branch, mocks that mirror implementation, percentage-only coverage gates, and API assertions against an endpoint not yet implemented.
 
@@ -54,6 +55,8 @@ This compiles test sources and runs two existing unit tests; it does not execute
 CI runs full Maven verify against disposable PostgreSQL, TypeScript/Jest and the prepared container build. Workflow/job time bounds and cancellation of obsolete runs keep failures bounded. A counts-only Java summary appears in the job summary; synthetic Surefire XML reports are retained seven days, including on test failures. Do not add real credentials, user data, request bodies or private fixtures to tests/reports. CI only has repository read permission and does not deploy.
 
 For each PR, report the exact commit/check run, executed commands, test/suite counts, skips/failures, environment limits, source boundaries and remaining gates. Keep local compilation/unit results distinct from CI PostgreSQL execution. Never add Avery's reported 12 local tests to the shared count until his actual feature is integrated and run.
+
+Run `node --test infra/aws/verify-proposals.test.mjs` and `node infra/aws/verify-proposals.mjs` for offline infrastructure guardrails. CI also runs pinned `cfn-lint` against both checked-in proposals; see `OPERATIONAL-READINESS.md` for isolated installation and the intentionally blocked release-check mode.
 
 ## Integration and hosting gates
 
