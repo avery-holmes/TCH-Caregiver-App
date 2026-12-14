@@ -1,85 +1,113 @@
-# Feeding API coordination draft — Avery owns implementation
+# TCH feeding API contract — agreed semantics and integration boundary
 
-Status: **proposed, not agreed and not connected**, updated 2026-12-13. This document coordinates the existing React Native preview with Avery's Java-learning work. It does not implement or change his feeding Java classes, endpoint or V3, and adds no clinical calculations. The fictional UI request/response types remain provisional; no offline CareEvent data is migrated or uploaded.
+Updated 2026-12-13. Avery has established the product semantics below. Transport/schema details in this document are documented nonclinical engineering conventions for the future persistent API; the Java implementation and V3 remain his work. No endpoint or frontend Save action is connected by this preparation.
 
-## Reserved work
+## Ownership and compatibility
 
-Avery implements `FeedingRepository.java`, `FeedingService.java`, `FeedingController.java`, `FeedingRequest.java`, future response records and `V3__create_feeding_event.sql`. His existing `FeedingServiceTest.java` remains untouched in his worktree. Codex owns broader test infrastructure, new API/integration/authorization/database tests and CI on a separate branch; feeding integration tests follow review of his committed feature. No substitute feeding class, endpoint or placeholder table is created. The prior 1–120-minute exercise is not a clinical rule.
+Avery owns FeedingController, FeedingService, FeedingRepository, FeedingRequest, response records, existing JUnit tests and V3 in `feature/feeding-java`. Codex does not modify, stage, commit, copy or rebase that worktree. Codex owns isolated adapters, broader API/database/security tests, CI and operational preparation. Integrate after Avery safely commits/pushes his feature through a reviewed PR; never merge automatically.
 
-## Current validation-only milestone
+The current fictional UI/offline CareEvent model remain unchanged. Its legacy `ProvisionalFeedingRequest` uses numbers for memory-only practice. **Do not use that object as a persistent payload.** New pure adapters read original form text, preserve exact decimals and make no network/storage calls. No clinical calculations, feeding-completion classification, automatic offline upload or real patient data.
 
-Avery is implementing **`/api/feedings/validate`** on `feature/feeding-java`. This endpoint is not present in the Codex branch. Treat it as validation only: no database insert, event ID, creation timestamp, revision, shared history entry or "saved" success message. Recommend POST with a JSON body for this temporary validation operation; the actual HTTP method, response and invalid-input status remain for review of Avery's committed controller.
+## 1. Learning endpoint: validation only
 
-His current request fields are `String doseMl`, `String rateMlPerHour`, `String notes`. The current learning service checks required dose/rate and parses BigDecimal, rejecting zero/negative values. That is the current exercise behavior, not an agreed persistent-product/clinical rule. This document does not alter it.
+**POST `/api/feedings/validate`**
 
-The existing application's Spring Security chain authenticates API requests and protects mutations with CSRF. Once the controller is ready, test against that policy; do not disable global authentication/CSRF to make a learning request succeed. A validation-only route has no child scope and must not be mistaken for permission to create an event for a child.
+- Well-formed requests return **HTTP 200 with JSON `true` or `false`**.
+- Malformed JSON / incompatible request shape returns **400**. Invalid numeric text and missing required values are validation failures, not successful persistence.
+- Retain existing authentication and CSRF: 401 for no authenticated session; 403 for an unverifiable mutation. Do not make this route globally public for the lesson.
+- This endpoint never inserts a record or returns a persisted ID/creation time/revision. It must never back a production Save Feeding action.
+- Its current Java `doseMl` means **programmed pump dose**. The learning exercise's positive programmed-dose/rate checks remain its own validation behavior; they do not redefine all persistent volume rules.
 
-## Proposed field mapping — preserve React Native terminology
-
-| Existing React Native field | Existing Java field | Proposed mapping / decision |
+| Frontend meaning | Learning JSON field | Rule |
 | --- | --- | --- |
-| `deliveredVolumeMl` — amount actually delivered | `doseMl` | **Conditional only:** map these only if Avery confirms `doseMl` means actual delivered volume. If it means a pump's programmed amount, this mapping is incorrect and must not be implemented. |
-| `pumpRateMlPerHour` | `rateMlPerHour` | Same proposed units, mL/hour. Resolve optionality before connecting: current UI can omit rate, while the learning validator requires it. |
-| `caregiverNotes` | `notes` | Straight field-name mapping is proposed. Preserve plain-text meaning; agree optional/null/empty and length policy. No author identity is inferred from notes. |
-| `programmedVolumeMl` | No distinct field agreed | Keep independent of delivered volume. Do not substitute it for delivered volume, derive delivered volume from it, or quietly discard it in a persisted record. If `doseMl` means programmed volume, the eventual Java contract needs a separate delivered-quantity field chosen by Avery. |
-| `occurredAtLocal`, `timeZone`, `childId` | No current validation-request fields | The temporary validator is not a complete event contract. Final event persistence must agree unambiguous time, authorized child scope and server-derived author. |
+| `programmedVolumeMl` | `doseMl` | Programmed amount only. Never take delivered volume as a fallback. |
+| Explicit `pumpRateMlPerHour` text | `rateMlPerHour` | No guessed rate or missing-to-zero conversion. |
+| `caregiverNotes` | `notes` | Optional text, normalized to empty string when omitted. |
+| `deliveredVolumeMl` | **No learning field** | Not interchangeable with dose and not silently transmitted as programmed volume. |
 
-### Recommendations requiring agreement
+`toValidationOnlyBody` is an unused pure field mapper. It can preserve invalid numeric text so the lesson's boolean validator can reject it. It has no HTTP client. There is no UI wiring to it.
 
-1. **Terminology:** keep existing frontend labels and models. Prefer an explicit adapter at the HTTP boundary after semantic agreement rather than renaming frontend fields or Avery's record automatically. Confirm `doseMl` meaning first; the two volume fields are never aliases by default.
-2. **Optional rates:** preserve the UI's ability to represent "no recorded pump rate." For the future event contract, recommend a nullable/optional rate and representation validation when supplied, with any domain limits agreed separately. For the current required-rate validator, use only explicit-rate fictional examples after its contract is reviewed; do not send zero, blank, a guessed rate or a default to satisfy it.
-3. **Zero:** retain the distinction between an entered zero and an absent value. Do not silently turn zero into null or copy the exercise's positive-only check into the frontend. Avery must decide whether the product records zero delivered volume (for example as a distinct recording outcome) or rejects it under an explicit product requirement. Until then, the current UI and learning validator remain intentionally unconnected.
-4. **Decimal representation:** recommend decimal strings on the wire if retaining the Java String/BigDecimal boundary. A future adapter should use reviewed normalized draft text, avoiding a JavaScript Number round trip that could lose decimal precision. Do not convert `programmedVolumeMl` to another quantity, calculate duration or impose rounding/maximums without agreement. Decide whitespace, exponent notation, decimal scale and response serialization explicitly; current Java BigDecimal parsing and the UI's decimal syntax do not accept exactly the same inputs.
-5. **Notes and validation responses:** recommend empty string for omitted notes to match the existing UI, subject to Avery's agreement. A validation result should mean only "input accepted/rejected," using a stable status/body agreed with his controller; it must not look like a persisted feeding response. Malformed JSON, missing fields and invalid numeric input should be distinguished from authentication/authorization and temporary server failures.
+Illustrative fictional request, never sent by these adapters:
 
-Illustrative request shape for a future reviewed **validation-only** call (fictional values, not posted by this branch):
+```json
+{"doseMl":"120","rateMlPerHour":"60","notes":"Fictional validation exercise only"}
+```
+
+## 2. Future persistent API: separate quantities
+
+**POST `/api/children/{childId}/feedings`** → **201** and the server-confirmed record.
+
+**GET `/api/children/{childId}/feedings`** → **200** and a page of authorized records.
+
+| Request-body field | Wire representation | Agreed meaning / engineering convention |
+| --- | --- | --- |
+| `deliveredVolumeMl` | Required decimal string | Amount actually delivered. Zero may be recorded; zero never implies completion or another clinical outcome. |
+| `programmedVolumeMl` | Decimal string or null | Programmed pump amount, independent of delivered volume. Omitted becomes null. Preserve the current UI's nonnegative representation without interpreting pump safety/eligibility. |
+| `pumpRateMlPerHour` | Decimal string or null | Optional. A supplied rate must be positive. Missing stays null; never replace it with zero. |
+| `caregiverNotes` | String | Optional input defaults to empty string; at most 2000 UTF-16 code units (Java String.length / JS length). Trim outside whitespace, preserve internal text/newlines, reject overflow without truncation. |
+| `occurredAt` | ISO-8601 UTC instant with milliseconds | Resolved occurrence time, distinct from server receipt time. |
+| `timeZone` | IANA zone string | Retain the intended zone for local-day presentation; no automatic device/child-zone substitution. |
+
+The persistent JSON preserves React Native terminology. It does **not** use `doseMl`, `rateMlPerHour` or `notes` as aliases; those names belong to the separate learning request. No quantity is calculated from another and no duration is inferred.
+
+Decimal engineering format: ASCII digits with optional dot/fraction; trim outside whitespace; no signs, exponent notation, grouping, commas, NaN or Infinity. Keep original decimal digits and scale when preparing a request. Maximum encoded quantity length is 128 characters, a representation/payload bound rather than a clinical threshold. Do not round or convert through JavaScript Number. Java parses decimal strings with BigDecimal; database representation/precision is implemented in Avery's reviewed V3. Nonnegative volume representation retains existing UI behavior; no clinical maximum or completed/partial/missed classification is introduced.
+
+Notes/decimal limits are defined for integration and enforced by the unused adapter. Backend conformance is verified once Avery's code is available; these files do not assume his current lesson already implements every persistent boundary.
+
+Example future body (fictional shape, not an acknowledged save):
 
 ```json
 {
-  "doseMl": "120",
-  "rateMlPerHour": "60",
-  "notes": "Fictional validation exercise only; no care was delivered."
+  "occurredAt":"2026-01-15T14:30:00.000Z",
+  "timeZone":"America/New_York",
+  "deliveredVolumeMl":"90.10",
+  "programmedVolumeMl":"120",
+  "pumpRateMlPerHour":"60",
+  "caregiverNotes":"Fictional example only"
 }
 ```
 
-This example proposes the existing Java field names and string types only. It does not establish whether `doseMl` is delivered or programmed, nor represent a saved child-care event.
+## 3. Identity and authorization
 
-## Shared infrastructure available for review
+Child scope is the UUID route parameter. The body never accepts author/owner IDs, roles, a client record ID or a completion flag.
 
-The existing service uses UUID account/child IDs and PostgreSQL/Flyway. `care_circle_membership(child_id, caregiver_id, role, joined_at)` is the authority for child access. Original `child_profile.owner_id` preserves the one-created-child constraint and must not be used as the only event access check. `CareCircleAccess.requireMember(caregiverId, childId)` returns OWNER/CONTRIBUTOR/VIEWER or hides a non-member child with 404.
+The server checks current membership on every read/create and on idempotent replay. OWNER/CONTRIBUTOR may create; VIEWER is read-only. Derive author from the authenticated session, never submitted JSON. Non-members receive 404 to avoid child existence disclosure; an authenticated viewer attempting creation receives 403. Revoked membership fails subsequent requests in an existing authenticated session.
 
-Future event authorization must check membership at each request, derive the author UUID from the authenticated Spring principal, permit only OWNER/CONTRIBUTOR event creation, deny VIEWER writes, and coordinate mutation locking with membership revocation. `CareCircleAccess.lockAndRequireOwner` is specifically for owner-only profile/sharing mutations; **do not use it as the contributor feeding policy**. Feedings must not trust client-supplied author IDs, roles or display names. Recheck removed memberships even when an old session is still authenticated.
+Use current `care_circle_membership`, not original `child_profile.owner_id`, for authorization. Serialize creation with membership revocation using the child scope/transactional equivalent. `CareCircleAccess.lockAndRequireOwner` is owner-only profile/sharing infrastructure, not the contributor feeding policy. Avery implements feeding-specific enforcement in his feature.
 
-## Decisions to agree before coding the integration
+## 4. Occurrence time and DST
 
-| Topic | Proposed direction | Still needs agreement |
-| --- | --- | --- |
-| Child scope | UUID child ID in route; membership checked server-side | Exact route and Java method signatures |
-| Candidate persistent routes | POST and GET `/api/children/{childId}/feedings` | Not implemented here; distinct from the temporary `/api/feedings/validate` lesson; pagination, ordering and single-record access remain undecided |
-| Author | Server derives account UUID/display label; read-only response field | Current versus historical display name; author deletion lifecycle |
-| Occurrence | Unambiguous ISO-8601 timestamp/offset plus IANA timezone; separate server receipt time | Offset/UTC versus current provisional local-time draft; DST ambiguity/nonexistent-time handling; child versus device zone |
-| Delivered quantity | Explicit `deliveredVolumeMl` | Requiredness, decimal precision, JSON number versus decimal string, reviewed domain constraints |
-| Pump setting | Nullable `pumpRateMlPerHour`; separate from delivered volume | Applicability and precision; no automatic duration/dose calculation |
-| Programmed quantity | Nullable `programmedVolumeMl` | Meaning/requiredness; no assumed delivered/programmed relationship |
-| Notes | Optional caregiver-entered text | Length, editing and retention; plain text only |
-| Identity/version | Server UUID event ID, server-created timestamp, revision | Exact response record and conflict semantics |
-| Retry | Request idempotency key generated once per intentional submission | Header/body location, scope (actor + child + key), unique SQL constraint, same-key/different-payload conflict, retention and transaction behavior |
-| Errors | Stable safe codes for invalid input, expired session, forbidden, unavailable child, duplicate conflict, temporary failure | Exact JSON shape; current generic BetaApiError messages are not a final feeding error contract |
+Use a resolved instant plus IANA zone, with millisecond precision as an engineering convention. Server `createdAt` is server-generated UTC receipt time; it does not replace occurrence time. Do not add past/future clinical restrictions.
 
-Do not implement clinical ranges, feeding categories, schedules, conversions or duration in either track without an agreed product requirement. Java should validate the agreed data representation independently of UI checks.
+The adapter requires an explicit UTC/offset instant and checks that it matches the form's local date/minute in the selected zone. It rejects unzoned timestamps, invalid dates, unknown `-00:00` offset, timezone mismatches and nonexistent spring-forward times. Repeated fall-back local times require an explicitly chosen offset/instant; the adapter accepts either valid choice and never picks one silently. This does not add a timezone picker or resolver to the current UI.
 
-## Proposed request/response examples: shape only, no persisted record
+## 5. Idempotency and transactions
 
-Request fields under discussion: `occurredAt` (representation unresolved), `timeZone`, `deliveredVolumeMl`, nullable `pumpRateMlPerHour` and `programmedVolumeMl`, `caregiverNotes`, plus agreed idempotency mechanism. Actual child ID comes from authorized navigation, never the literal `fictional-practice-child` used by the current practice panel.
+- Require a UUID **Idempotency-Key** header per intentional create. Generate it once when the future submission is prepared; retain the same immutable body/key for retry after timeout. A deliberate edit/new event gets a new key.
+- Server scope: authenticated actor + child + key, protected by a unique constraint and one transaction for key reservation, record insertion and stored acknowledgement. No reservation remains after rollback.
+- Recheck membership before replay. Same key + semantically identical canonical request returns the original **201** record (same ID, author, createdAt and revision); no duplicate insert.
+- Same key + different payload returns **409 IDEMPOTENCY_CONFLICT**, without an unrelated record/body. In-progress duplicate handling must be bounded and return a retryable outcome or the same acknowledgement; no indefinite lock.
+- Compare decimal values canonically with BigDecimal (strip insignificant zeroes for fingerprints), normalized notes, UTC occurrence instant and zone. Preserve programmed versus delivered distinction in the fingerprint.
+- Initial beta: retain the key/response for the record's lifetime; no automatic expiry/pruning that could allow a late duplicate. Deletion/retention and future edit semantics require their own reviewed lifecycle policy.
+- Missing/invalid key: 400. A 200 boolean from the validator is never a creation acknowledgement.
+- The future browser transport must include Idempotency-Key in the explicit CORS allowed-header policy during reviewed integration; the current BetaApi/CORS implementation is unchanged and no feeding transport is enabled here.
 
-Response fields under discussion: server `id`, `childId`, occurrence/timezone/quantity/note fields, server-derived `recordedBy`, `createdAt`, and `revision`. A client must not synthesize these as proof of persistence. Only a successful server acknowledgement may label an entry saved.
+The pure `prepareFeedingSubmission` freezes body/context and accepts a caller-supplied key. It does not generate keys, submit requests or implement a durable retry queue. No password/session token goes to AsyncStorage.
 
-## Java-learning handoff and next integration step
+## 6. Server record, history and errors
 
-1. Review V1/V2 and the role policy; keep V3 reserved. Do not edit a migration after it is applied. No later version is claimed by this PR, so V3 can be added in normal order.
-2. Agree this table with the Java tutor and Avery before selecting SQL types/constraints or method signatures. This draft proposes fields, not Java solutions.
-3. Avery commits/pushes his feature when ready, without Codex staging/resetting/rewriting his worktree. Review his controller/service/repository/records/V3; Codex adds separate integration/API/database tests against the reviewed contract. Preserve his existing unit-test work. PostgreSQL tests use disposable test support, never his local database.
-4. After his feature is ready, review the actual API against the agreed contract; add a separate frontend adapter and tests. Keep fictional fixtures for component tests, without posting fixtures or old offline data.
-5. Demonstrate two separately signed-in caregivers seeing acknowledged entries with correct author attribution, safe retry and removed/viewer authorization. Only then can shared feeding history be called implemented.
+Creation/read record fields: server UUID `id`, authorized `childId`, the body fields above, `recordedBy: { caregiverId, displayName }`, server `createdAt`, positive integer `revision` (initially 1). All quantities remain decimal strings/null in responses. No clinical completion status is inferred or exposed by the adapter.
 
-Current state: account/profile sharing APIs are implemented on this branch; feeding entry/history remains clearly fictional and in memory. No feeding HTTP call, acknowledged server record or SQL table is fabricated.
+`decodeFeedingCreation` accepts only a 201 record, verifies child/session-author context and submitted values (allowing equivalent decimal scale), and rejects boolean or mismatched acknowledgements. `decodeFeedingHistory` verifies the child for every record, distinct IDs and a valid page envelope, while preserving different server authors.
+
+GET envelope: `{ items: FeedingRecord[], nextCursor: string | null }`. Default limit 50, maximum 100; cursor opaque and at most 512 characters. Order by occurrence descending then stable server ID descending; use keyset pagination for the beta's append-only records. No guessed cursor or incomplete read presented as an empty history. No feeding update/delete route is introduced.
+
+Planned safe error envelope: `{ code, message, fieldErrors?: [{ field, code }] }`; never echo request notes, credentials, tokens or SQL. 400 invalid shape/representation/key; 401 expired/missing session; 403 forbidden/CSRF; 404 unavailable child; 409 idempotency conflict; 429 throttled; 503 temporary service unavailable. Error-code/field mapping can be refined when reviewing the actual Java controller without renaming product quantities or weakening authentication.
+
+## Current implementation / next integration step
+
+Implemented here: wire types, pure text-to-payload/response adapters and unit tests under `src/features/feedings/api/`. Existing UI, legacy fictional contracts, offline data, BetaApi transport and Java implementation are unchanged. No adapter is imported by the running app.
+
+Avery continues the validation/controller/DI/persistence lessons and commits/pushes when ready. Review his actual API against this contract, integrate through a draft PR, then add transport and API/database tests. Persistent creation/history, V3, permissions and idempotency remain backend work until implemented and tested. Keep fixtures fictional and never post legacy practice IDs/records or offline history.
+
+Hosting still requires the independent startup/session/TLS/backup/privacy gates. No AWS provisioning, EAS distribution, real patient data or automatic merge is authorized by this contract.
