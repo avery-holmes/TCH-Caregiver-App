@@ -103,6 +103,8 @@ To run only photo sanitization/throttle unit tests when Docker is unavailable (t
 
 Tests cover existing authentication/CSRF/private access, PostgreSQL migration/backfill/photo/timestamp compatibility, shared roles, expired/replayed/wrong-recipient/replaced/revoked tokens, access revocation in an existing session, concurrent token acceptance, and last-owner protection. No feeding tests are supplied on Avery's behalf.
 
+The [automated testing strategy](../docs/TESTING-STRATEGY.md) describes the independent Codex testing track: parameterized sharing authorization, database-observed races, partial-write rollback, real HTTP cookie/CSRF lifecycle and a synthetic pg_dump/pg_restore drill. V1→V2 tests explicitly target V2; a separate test-only V900 probe proves that future migrations can be discovered without being applied. No feeding implementation or V3 is supplied. New feeding API/database tests will follow review of Avery's committed feature.
+
 ## Sharing and authorization
 
 Each account signs in independently. One child forms one care circle. Membership is checked server-side for profile, photo and sharing requests:
