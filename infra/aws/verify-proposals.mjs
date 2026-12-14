@@ -70,7 +70,7 @@ export function inspectProposals({ data, service }) {
   const secret = resources.RuntimeDatabaseSecret?.Properties ?? {};
   let seed;
   try { seed = JSON.parse(secret.GenerateSecretString?.SecretStringTemplate); } catch { /* handled below */ }
-  require(!Object.hasOwn(secret, 'SecretString') && same(seed, { username: 'tch_runtime' }) && secret.GenerateSecretString?.GenerateStringKey === 'password' && secret.GenerateSecretString?.PasswordLength >= 32 && same(secret.KmsKeyId, ref('EncryptionKeyArn')), 'runtime secret: generate encrypted credentials; never embed a password');
+  require(!Object.hasOwn(secret, 'SecretString') && same(seed, { username: 'tch_app_login_a' }) && secret.GenerateSecretString?.GenerateStringKey === 'password' && secret.GenerateSecretString?.PasswordLength >= 32 && same(secret.KmsKeyId, ref('EncryptionKeyArn')), 'runtime secret: generate encrypted login credentials; never embed a password');
   const images = resources.Images?.Properties ?? {};
   require(images.ImageTagMutability === 'IMMUTABLE' && images.EmptyOnDelete === false && images.EncryptionConfiguration?.EncryptionType === 'AES256' && !images.RepositoryPolicyText, 'images: immutable, encrypted, retained repository without an unreviewed access policy required');
   let lifecycle;

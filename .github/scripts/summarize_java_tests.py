@@ -1,15 +1,16 @@
 """Summarize Surefire counts without copying request bodies or system properties."""
 
 import os
+import argparse
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
-def summarize(directory):
+def summarize(directory, title="Java tests"):
     reports = sorted(directory.glob("TEST-*.xml"))
     if not reports:
-        return "### Java tests\n\nNo Surefire XML reports were produced. Inspect the Maven step.\n"
-    lines = ["### Java tests", "", "| Suite | Tests | Failures | Errors | Skipped |", "| --- | ---: | ---: | ---: | ---: |"]
+        return f"### {title}\n\nNo Surefire XML reports were produced. Inspect the Maven step.\n"
+    lines = [f"### {title}", "", "| Suite | Tests | Failures | Errors | Skipped |", "| --- | ---: | ---: | ---: | ---: |"]
     totals = [0, 0, 0, 0]
     for report in reports:
         suite = ET.parse(report).getroot()
@@ -22,7 +23,11 @@ def summarize(directory):
 
 
 if __name__ == "__main__":
-    result = summarize(Path("server/target/surefire-reports"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directory", type=Path, default=Path("server/target/surefire-reports"))
+    parser.add_argument("--title", default="Java tests")
+    args = parser.parse_args()
+    result = summarize(args.directory, args.title)
     print(result)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

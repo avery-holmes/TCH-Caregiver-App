@@ -123,6 +123,8 @@ Recipient account binding does **not** prove email ownership. Verified identity/
 
 ## Sessions and hosting boundary
 
+The [shared-session/database-role preparation](../docs/SESSION-AND-DATABASE-ROLES.md) adds disposable permission tests and an opt-in repository proof (`./mvnw -B -ntp -Psession-preparation test` with Java 21/Docker). It enables no runtime session/authentication change or hosted bootstrap. Default principal serialization, servlet/cookie/CSRF integration and approved credential handling remain release gates.
+
 BCrypt, cookie session-ID rotation, HttpOnly cookies, CSRF and the explicit-origin CORS policy remain. No credential/token is stored in AsyncStorage. Base configuration requires secure cookies; loopback HTTP `local`/`test` testing disables Secure only for that local environment. Sessions are currently process-memory sessions, expire after 30 minutes and are lost on restart. Account/profile data persists in PostgreSQL.
 
 The existing startup guard still rejects hosted profiles. This is deliberate: there is no approved hosted endpoint. Before Express Mode deployment, choose/test a shared session store or a constrained single-task synthetic policy, configure proxy-aware HTTPS correctly, private RDS with certificate-verified TLS and least-privilege database users, migration execution, readiness checks, log redaction, backups/restore and network restrictions. See [the milestone plan](../docs/SHARED-BETA-PLAN.md) and [AWS preparation](../docs/AWS-SHARED-BETA.md).
