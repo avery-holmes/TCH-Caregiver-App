@@ -58,7 +58,11 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
           <configuration>
-            <includes><include>**/JdbcSharedSessionPreparationTest.java</include></includes>
+            <includes>
+              <include>**/JdbcSharedSessionPreparationTest.java</include>
+              <include>**/SessionAttributeCodecPreparationTest.java</include>
+              <include>**/SharedSessionHttpPreparationTest.java</include>
+            </includes>
             <reportsDirectory>${project.build.directory}/session-preparation-reports</reportsDirectory>
           </configuration>
         </plugin>

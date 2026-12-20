@@ -10,6 +10,9 @@ with zipfile.ZipFile(archive) as package:
         name.startswith("BOOT-INF/lib/spring-session-")
         or name.startswith("BOOT-INF/classes/operations/")
         or "JdbcSharedSessionPreparationTest" in name
+        or "SharedSessionHttpPreparationTest" in name
+        or "SessionAttributeCodecPreparationTest" in name
+        or name.startswith("BOOT-INF/classes/care/tch/sessionprobe/")
     )]
 if leaked:
     raise SystemExit("Preparation content leaked into the runtime archive: " + ", ".join(leaked))

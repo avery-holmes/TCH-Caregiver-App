@@ -2,11 +2,13 @@
 
 Prepared 2026-12-14. Tested preparation for a synthetic beta, not an enabled hosted application. The default runtime retains process-memory sessions, authentication/CSRF/CORS and the hosted startup guard. No learner feeding source/tests, V3, existing migration, UI behavior or data changes. No AWS resources, deployment, secret retrieval or real information are involved.
 
+Extended 2026-12-20: the isolated test profile now includes a credential-free JSON codec candidate and a two-server loopback HTTP proof using existing controllers/security. This does not register any shared-session configuration in the normal application. [Java refresher handoff](JAVA-REFRESHER-HANDOFF.md) connects this infrastructure work to Avery's controller/DI/HTTP/persistence lessons.
+
 ## Direction and isolation
 
 Use Spring Session JDBC with PostgreSQL and a separate session schema/connection identity, avoiding another hosted datastore for the initial synthetic beta. This still requires servlet integration, safe principal storage, cookies, CSRF and device testing before runtime enablement.
 
-The existing Boot 3.5.16 build manages Spring Session JDBC **3.5.7** and build-helper **3.6.1**. Both are enabled only in the opt-in **Maven test profile** `session-preparation`; the session dependency is test-scoped. This is not a Spring hosted profile. Tests directly construct independent repositories without a Boot application or authentication replacement. Separate class/report directories avoid contaminating normal test discovery. Normal runtime dependencies remain unchanged; CI also inspects the packaged archive to reject leaked session libraries, preparation tests or bootstrap references.
+The existing Boot 3.5.16 build manages Spring Session JDBC **3.5.7** and build-helper **3.6.1**. Both are enabled only in the opt-in **Maven test profile** `session-preparation`; the session dependency is test-scoped. This is not a Spring hosted profile. Repository tests construct stores directly; the HTTP proof explicitly imports the existing controllers/security into isolated loopback application contexts. Separate class/report directories avoid contaminating normal test discovery. Normal runtime dependencies remain unchanged; CI also inspects the packaged archive to reject leaked session libraries, test configuration/classes or bootstrap references.
 
 ## Proposed identities
 
@@ -45,11 +47,17 @@ The opt-in proof imports the dependency's PostgreSQL schema only into a disposab
 - Expired sessions cannot restore before cleanup; explicit cleanup removes expired rows/attributes and retains active sessions.
 - Independent attribute changes from stale snapshots survive successive saves. This is not an arbitrary race/same-attribute conflict guarantee.
 
-These are **repository tests, not two live application nodes**, HTTP/filter login/logout integration, scheduler testing, failover evidence or iPhone validation. Already-authorized requests may complete after another request logs out. Future tests must cover that boundary. Database failures must fail authentication closed, with no memory-store fallback or anonymous care access.
+Those original six tests remain repository-level checks. `SharedSessionHttpPreparationTest` adds two real loopback servers on restricted application/session logins. It exercises register/login, old-cookie rejection after ID rotation, cross-node reads, replacement of one app context, missing/stale CSRF rejection, logout/replay rejection, real invitations/acceptance, VIEWER write denial and live membership removal on the other node. The real controllers/security are reused without edits; this is explicit test wiring, not enabled runtime wiring. Secure cookies are disabled only for loopback HTTP; JSESSIONID/path/HttpOnly/SameSite are explicitly preserved in that fixture.
+
+Tests inspect actual session attribute bytes for the versioned JSON shape and absence of passwords/hashes/emails, and check UUID principal indexing. Context replacement does not establish database restart/failover, arbitrary race safety, scheduler behavior, TLS/proxy handling or iPhone persistence. Already-authorized requests may complete after logout/revocation. Database failures must fail authentication closed, without a memory fallback or anonymous care access; the codec unit tests reject failed lookups, while real outage/recovery HTTP tests remain a gate.
 
 ### Required security integration
 
 `AccountStore.Caregiver` includes `passwordHash`, implements Serializable and is the authenticated principal. Default JDBC attributes use JDK serialization. **Do not enable that combination unchanged.** Use a versioned, allowlisted credential-free identity representation and reconstruct/check the expected principal server-side while preserving controller contracts. Never persist password hashes, credentials, care notes/photos, request bodies or child-role snapshots in sessions. Review deserialization/class-version compatibility. The fixture's default serialization of synthetic UUID/security objects is not approved production serialization. Authentication/controllers are unchanged here.
+
+The new test-only `SessionAttributeCodec` candidate accepts only authenticated Caregiver contexts and the existing CSRF token shape. It writes version 1 JSON containing only actor UUID or CSRF token, never arbitrary Java classes or authentication details. It rejects unknown/extra/duplicate fields, trailing JSON, unsupported versions, invalid IDs and oversized/malformed payloads. It uses no polymorphic/JDK deserialization. Conversion errors omit source values and causes so credential-bearing `toString()` output cannot leak through conversion diagnostics.
+
+For restoration, the HTTP fixture queries only account ID/email/display name through the restricted application connection, builds the existing Caregiver type with an empty hash, derives its generic authority and indexes by UUID. Missing/mismatched/credential-bearing results and lookup failures are rejected. Child roles are never cached in the session. This preserves existing controller principal types without editing Avery's feature. The candidate remains excluded from the runtime archive; hosted error handling, telemetry, codec/version rollout and security review are still required before promotion.
 
 Preserve the existing 30-minute idle policy initially. Explicitly retain `JSESSIONID`, its path, HttpOnly, Secure and reviewed SameSite behavior: Spring Session's default cookie name can differ while existing logout deletes JSESSIONID. Test actual cookie/filter integration, login/logout CSRF rotation, browser origin/site topology and trusted forwarded HTTPS. Do not weaken CSRF/CORS or store credentials in AsyncStorage.
 
@@ -72,8 +80,8 @@ From `server/`, Java 21 and Docker:
 .\mvnw.cmd -B -ntp -Psession-preparation test
 ```
 
-Linux/macOS: use `bash ./mvnw` with the same arguments. Normal tests include the role preparation. The profile runs only the repository proof and writes `target/session-preparation-reports`. Testcontainers accepts no environment/Compose/developer database URL. Do not activate this profile to run the application.
+Linux/macOS: use `bash ./mvnw` with the same arguments. Normal tests include the role preparation. The profile runs repository, codec and loopback HTTP proofs and writes `target/session-preparation-reports`. Testcontainers accepts no environment/Compose/developer database URL. Do not activate this profile to run the application.
 
-Without Docker, `-Psession-preparation -DskipTests test-compile` verifies compilation only; the existing `-Dtest=PhotoAndThrottleTest test` runs two non-database unit tests. Neither verifies PostgreSQL/session behavior. CI runs normal and preparation suites separately with separate count summaries/seven-day synthetic reports.
+Without Docker, `-Psession-preparation -Dtest=SessionAttributeCodecPreparationTest test` runs the codec unit tests and compiles the whole profile; `-Psession-preparation -DskipTests test-compile` only compiles. The existing `-Dtest=PhotoAndThrottleTest test` runs two other non-database unit tests. None verifies PostgreSQL/HTTP session behavior. CI runs normal and preparation suites separately with separate count summaries/seven-day synthetic reports.
 
 Sources checked 2026-12-14: [Spring Session 3.5 JDBC and serialization](https://docs.spring.io/spring-session/reference/3.5/configuration/jdbc.html), [PostgreSQL 17 role membership](https://www.postgresql.org/docs/17/role-membership.html), [GRANT](https://www.postgresql.org/docs/17/sql-grant.html), [default privileges](https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html), [build-helper test sources](https://www.mojohaus.org/build-helper-maven-plugin/add-test-source-mojo.html). Existing Boot-managed versions are used, with no framework upgrades.
