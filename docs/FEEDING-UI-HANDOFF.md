@@ -1,5 +1,7 @@
 # Feeding UI: provisional Java integration handoff
 
+Historical fictional-UI checkpoint. The product semantics and persistent wire contract below have since been agreed in [FEEDING-API-CONTRACT.md](FEEDING-API-CONTRACT.md); use that document for integration. For Avery's current Java ownership and lesson sequence, use [JAVA-REFRESHER-HANDOFF.md](JAVA-REFRESHER-HANDOFF.md). The original UI implementation described here remains fictional/disconnected.
+
 Date: 2026-11-29. Scope: frontend-only Issue #21, stacked on draft PR #20 at `3cc00de`.
 
 ## Ownership and isolation
