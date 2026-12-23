@@ -1,3 +1,4 @@
+import { FEEDING_NOTES_MAX_LENGTH } from "./api/feedingApiContract";
 import type { ProvisionalFeedingRequest } from "./feedingContract";
 
 export type FeedingFormValues = {
@@ -40,14 +41,18 @@ export function parseFeedingDraft(values: FeedingFormValues, timeZone: string):
   const delivered = quantity(values.deliveredVolumeMl);
   if (delivered === null) errors.deliveredVolumeMl = "Enter delivered volume as a non-negative number in mL.";
   const pump = values.includePumpRate ? quantity(values.pumpRateMlPerHour) : null;
-  if (values.includePumpRate && pump === null) errors.pumpRateMlPerHour = "Enter the recorded pump rate in mL/hour, or turn this field off.";
+  if (values.includePumpRate && (pump === null || pump <= 0)) errors.pumpRateMlPerHour = "Enter a pump rate greater than zero in mL/hour, or turn this field off.";
   const programmed = values.programmedVolumeMl.trim() ? quantity(values.programmedVolumeMl) : null;
   if (values.programmedVolumeMl.trim() && programmed === null) errors.programmedVolumeMl = "Enter a non-negative programmed volume in mL, or leave it blank.";
+  const caregiverNotes = values.caregiverNotes.trim();
+  if (caregiverNotes.length > FEEDING_NOTES_MAX_LENGTH) {
+    errors.caregiverNotes = `Shorten notes to ${FEEDING_NOTES_MAX_LENGTH} characters or fewer. Some symbols count twice.`;
+  }
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, request: {
     childId: "fictional-practice-child",
     occurredAtLocal: `${values.dateLocal.trim()}T${values.timeLocal.trim()}`,
     timeZone, deliveredVolumeMl: delivered!, pumpRateMlPerHour: pump,
-    programmedVolumeMl: programmed, caregiverNotes: values.caregiverNotes.trim(),
+    programmedVolumeMl: programmed, caregiverNotes,
   } };
 }
