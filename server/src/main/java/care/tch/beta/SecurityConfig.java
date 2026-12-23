@@ -4,11 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -25,14 +22,6 @@ import care.tch.beta.AccountStore.PublicAccount;
 @Configuration
 public class SecurityConfig {
     @Bean PasswordEncoder passwords() { return new BCryptPasswordEncoder(12); }
-
-    @Bean ApplicationRunner localOnly(Environment environment) {
-        return args -> {
-            if (!environment.acceptsProfiles(Profiles.of("local", "test"))) {
-                throw new IllegalStateException("Only local synthetic testing is supported by this increment.");
-            }
-        };
-    }
 
     @Bean SecurityFilterChain security(HttpSecurity http, ObjectMapper json,
             @Value("${tch.auth-attempt-limit}") int attemptLimit,

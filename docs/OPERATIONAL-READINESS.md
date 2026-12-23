@@ -6,6 +6,8 @@ Additional preparation 2026-12-14: [shared sessions and database roles](SESSION-
 
 ## Prepared artifacts
 
+Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
+
 | Artifact | Prepared behavior | Still required |
 | --- | --- | --- |
 | `infra/aws/data-image.proposal.json` | Private, encrypted PostgreSQL 17 proposal; forced TLS; seven-day backups; deletion protection/final snapshots; generated runtime secret; immutable encrypted ECR repository | Reviewed VPC/subnets, app/migration SGs and KMS key; exact supported minor/class/costs; role bootstrap; registry scanning; actual RDS recovery |

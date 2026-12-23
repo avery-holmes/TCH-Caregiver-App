@@ -1,7 +1,7 @@
 package care.tch.beta;
 
 import care.tch.beta.AccountStore.Caregiver;
-import care.tch.sessionprobe.SessionAttributeCodec;
+import care.tch.beta.session.SessionAttributeCodec;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

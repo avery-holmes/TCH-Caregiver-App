@@ -1,4 +1,4 @@
-"""Verify preparation-only dependencies/resources are absent from the packaged runtime."""
+"""Verify dormant runtime wiring is packaged and test/bootstrap scaffolding stays out."""
 
 from pathlib import Path
 import zipfile
@@ -6,14 +6,28 @@ import zipfile
 
 archive = Path("server/target/tch-beta-service-0.1.0-SNAPSHOT.jar")
 with zipfile.ZipFile(archive) as package:
+    names = package.namelist()
+    required = {
+        "BOOT-INF/classes/care/tch/beta/session/SessionAttributeCodec.class",
+        "BOOT-INF/classes/care/tch/beta/session/SharedSessionConfiguration.class",
+        "BOOT-INF/classes/care/tch/beta/session/RuntimeSessionPolicy.class",
+    }
+    if not required.issubset(names) or not any(name.startswith("BOOT-INF/lib/spring-session-jdbc-") for name in names):
+        raise SystemExit("Runtime archive is missing explicit shared-session wiring.")
+    settings = package.read("BOOT-INF/classes/application.properties").decode("utf-8")
+    if "tch.sessions.enabled=false" not in settings.splitlines() or "tch.sessions.schema-reviewed=false" not in settings.splitlines():
+        raise SystemExit("Shared sessions must remain disabled and schema review off by default.")
+    if "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.session.SessionAutoConfiguration" not in settings.splitlines():
+        raise SystemExit("Automatic session-store switching must remain disabled.")
     leaked = [name for name in package.namelist() if (
-        name.startswith("BOOT-INF/lib/spring-session-")
-        or name.startswith("BOOT-INF/classes/operations/")
+        name.startswith("BOOT-INF/classes/operations/")
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SessionAttributeCodecPreparationTest" in name
+        or "SharedSessionHttpsPreparationTest" in name
+        or "SharedSessionHttpFixture" in name
         or name.startswith("BOOT-INF/classes/care/tch/sessionprobe/")
     )]
 if leaked:
     raise SystemExit("Preparation content leaked into the runtime archive: " + ", ".join(leaked))
-print("Runtime archive excludes Spring Session preparation dependencies, tests and bootstrap references.")
+print("Runtime archive contains disabled-by-default session wiring and excludes test/bootstrap scaffolding.")

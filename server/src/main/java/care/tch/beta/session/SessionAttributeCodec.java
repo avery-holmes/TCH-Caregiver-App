@@ -1,4 +1,4 @@
-package care.tch.sessionprobe;
+package care.tch.beta.session;
 
 import care.tch.beta.AccountStore.Caregiver;
 import com.fasterxml.jackson.core.JsonFactory;
@@ -18,7 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.DefaultCsrfToken;
 
-/** Test-profile candidate only. Versioned allowlist; no JDK/polymorphic deserialization. */
+/** Versioned allowlist for explicitly enabled shared sessions; no JDK/polymorphic decoder. */
 public final class SessionAttributeCodec implements ConversionService {
     private final Function<UUID, Caregiver> accounts;
     private final ObjectMapper json = new ObjectMapper(JsonFactory.builder()

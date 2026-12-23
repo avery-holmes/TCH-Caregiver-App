@@ -102,7 +102,7 @@ jobs:
         run: docker build --tag tch-shared-beta-ci ./server
 
   shared-session-preparation:
-    name: Shared-session repository and HTTP preparation
+    name: Runtime session and HTTPS preparation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -120,12 +120,12 @@ jobs:
           cache-dependency-path: server/pom.xml
       - name: Verify disposable PostgreSQL runtime
         run: docker info
-      - name: Run isolated repository, codec and two-node HTTP proof
+      - name: Verify runtime wiring, repository, codec and two-node HTTP/TLS
         run: bash ./mvnw -B -ntp -Psession-preparation test
       - name: Summarize session preparation separately
         if: ${{ always() }}
         working-directory: .
-        run: python3 .github/scripts/summarize_java_tests.py --directory server/target/session-preparation-reports --title "Shared-session preparation (isolated test profile)"
+        run: python3 .github/scripts/summarize_java_tests.py --directory server/target/session-preparation-reports --title "Runtime session and HTTPS preparation (disposable targets)"
       - name: Retain synthetic session preparation reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

@@ -123,7 +123,7 @@ Recipient account binding does **not** prove email ownership. Verified identity/
 
 ## Sessions and hosting boundary
 
-The [shared-session/database-role preparation](../docs/SESSION-AND-DATABASE-ROLES.md) adds disposable permission tests and an opt-in repository/codec/two-node HTTP proof (`./mvnw -B -ntp -Psession-preparation test` with Java 21/Docker). The normal runtime retains its existing session/authentication behavior. Promoting the tested credential-free candidate into runtime, hosted TLS/cookies/CSRF, credential bootstrap and security review remain release gates. Avery's [Java refresher handoff](../docs/JAVA-REFRESHER-HANDOFF.md) identifies his current feature ownership and lesson sequence.
+The [runtime session/HTTPS guide](../docs/RUNTIME-SESSIONS-HTTPS.md) describes explicitly enabled local JDBC sessions, restricted pools and direct loopback TLS. Default mode remains memory sessions. The extended test profile (`./mvnw -B -ntp -Psession-preparation test` with Java 21/Docker) exercises the actual application; normal tests check default mode/startup policy. Hosted policy, DB/proxy TLS, credentials, recovery and device/security review remain gates. Avery's [Java refresher handoff](../docs/JAVA-REFRESHER-HANDOFF.md) preserves his feeding ownership and lessons.
 
 BCrypt, cookie session-ID rotation, HttpOnly cookies, CSRF and the explicit-origin CORS policy remain. No credential/token is stored in AsyncStorage. Base configuration requires secure cookies; loopback HTTP `local`/`test` testing disables Secure only for that local environment. Sessions are currently process-memory sessions, expire after 30 minutes and are lost on restart. Account/profile data persists in PostgreSQL.
 

@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.ApplicationContext;
+import org.springframework.session.SessionRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Real loopback HTTP and independent cookie jars, in addition to MockMvc coverage. */
@@ -26,8 +28,10 @@ class SessionHttpIntegrationTest extends PostgresIntegrationTest {
     @LocalServerPort int port;
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ApplicationContext context;
 
     @Test void realCookiesRotateAtLoginStayIsolatedAndLogoutRequiresFreshCsrf() throws Exception {
+        assertThat(context.getBeansOfType(SessionRepository.class)).as("Default test/local mode keeps servlet memory sessions").isEmpty();
         jdbc.execute("TRUNCATE caregiver_account CASCADE");
         var cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
         try (var client = client(cookies); var other = client(new CookieManager(null, CookiePolicy.ACCEPT_ALL))) {
