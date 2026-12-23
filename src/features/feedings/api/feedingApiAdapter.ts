@@ -120,6 +120,16 @@ export function decodeFeedingCreation(status: number, value: unknown, submission
   return record;
 }
 
+export function feedingHistoryPath(childId: string, cursor: string | null = null, limit = 50): string {
+  const child = uuid(childId, "childId");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) fail("limit", "Choose a page size from 1 to 100.");
+  const path = `/api/children/${child}/feedings?limit=${limit}`;
+  if (cursor === null) return path;
+  if (typeof cursor !== "string" || !cursor || cursor.length > 512) fail("cursor", "Invalid history cursor.");
+  try { return path + "&cursor=" + encodeURIComponent(cursor); }
+  catch { return fail("cursor", "Invalid history cursor."); }
+}
+
 export function decodeFeedingHistory(status: number, value: unknown, childId: string): PersistentFeedingPage {
   if (status !== 200) fail("status", "History requires a successful 200 response.");
   const page = object(value, "history");
