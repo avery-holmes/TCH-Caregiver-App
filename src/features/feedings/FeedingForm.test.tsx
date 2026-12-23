@@ -54,3 +54,19 @@ test("turning pump recording off removes its stale value from the request", asyn
   await press("Add fictional entry to this screen");
   expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ pumpRateMlPerHour: null }));
 });
+
+test("keeps long notes editable and accepts the corrected draft once", async () => {
+  const label = "Caregiver notes (optional, fictional only)";
+  const notes = () => screen.root.findAllByType(TextInput).find(input => input.props.accessibilityLabel === label)!;
+  await press("Fill fictional example values");
+  await fill(label, "x".repeat(2001));
+  await press("Add fictional entry to this screen");
+  expect(onAdd).not.toHaveBeenCalled();
+  expect(notes().props.value).toHaveLength(2001);
+  expect(notes().props.accessibilityHint).toContain("2000");
+  await fill(label, "Practice note");
+  expect(notes().props.accessibilityHint).toBeUndefined();
+  await press("Add fictional entry to this screen");
+  expect(onAdd).toHaveBeenCalledTimes(1);
+  expect(onAdd.mock.calls[0][0].caregiverNotes).toBe("Practice note");
+});
