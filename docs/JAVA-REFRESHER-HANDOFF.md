@@ -2,6 +2,8 @@
 
 Checkpoint: 2026-12-20. This document coordinates the hands-on Java chat with independent application work. It is an editable handoff, not evidence that a lesson or unpushed feature has been completed.
 
+Infrastructure update 2026-12-23: the tested session codec is promoted into optional runtime wiring, with profile/flag gates, separate database pools, initialization checks and local HTTPS tests. The default app still uses memory sessions. Your reported Java checkpoint/feeding ownership below remain unchanged until you report new progress. See [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md); do not replace your controller lesson with TLS/infrastructure study.
+
 ## Your current track and ownership
 
 Your last reported checkpoint was a `FeedingRequest` record (`doseMl`, `rateMlPerHour`, `notes`), service validation with BigDecimal/try-catch/compareTo, an initial JdbcTemplate repository constructor, and 12 passing local service tests. You were implementing a temporary `POST /api/feedings/validate` controller and learning dependency injection, HTTP/REST, then persistence. That status is reported, not reverified against your active IntelliJ worktree. Update this checkpoint as you complete lessons; do not restart already-mastered material.
@@ -14,6 +16,7 @@ You own FeedingController, FeedingService, FeedingRepository, FeedingRequest, yo
 | --- | --- | --- |
 | Methods, arguments and return values | Trace the request object into your validator and the returned boolean back to the caller | Pure frontend adapters preserve separate fields and cannot mistake validation for a save |
 | Constructors and dependency injection | Explain how Spring supplies your service to the controller; later how JdbcTemplate reaches a repository | The session test fixture wires separate database dependencies without changing your constructors |
+| Configuration beans/profiles, as a later reading exercise | Trace which object a constructor receives; distinguish a class from a managed instance | Runtime configuration now creates separate application/session objects only when profile and flags agree |
 | Controllers, POST, JSON and HTTP status | Your validation-only endpoint and the distinction between false/200 and malformed JSON/400 | Existing authentication/CSRF/private routes are exercised across independent servers |
 | Tests and exceptions | Keep your service unit tests; explain framework parsing failures versus validation failures | Codex handles broader authorization, PostgreSQL, rollback, migration and CI tests |
 | Persistence and transactions, when ready | You implement your own repository/controller/schema with reviewed ownership and grants | Restricted role tests prove runtime DML works and schema administration stays separate |
