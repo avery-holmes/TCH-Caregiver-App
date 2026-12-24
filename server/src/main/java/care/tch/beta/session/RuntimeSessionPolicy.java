@@ -23,6 +23,7 @@ public class RuntimeSessionPolicy {
         require((profiles.contains("local") || profiles.contains("test"))
             && Set.of("local", "test", "shared-session", "https-local").containsAll(profiles), "Only explicit local/test profiles are supported; hosted and mixed hosted profiles remain blocked");
         boolean enabled = env.getProperty("tch.sessions.enabled", Boolean.class, false);
+        require(!env.getProperty("tch.readiness.enabled", Boolean.class, false) || enabled, "Readiness requires explicitly enabled shared-session runtime");
         require(enabled == profiles.contains("shared-session"), "Shared sessions require both the shared-session profile and enabled flag; no implicit memory fallback");
         require("none".equals(env.getProperty("server.forward-headers-strategy", "none")), "Forwarded headers are not trusted by this local increment");
         if (enabled || profiles.contains("https-local")) {

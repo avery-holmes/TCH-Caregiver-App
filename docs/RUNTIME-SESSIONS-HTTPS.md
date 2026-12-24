@@ -2,6 +2,8 @@
 
 Checkpoint 2026-12-23. Shared-session wiring is now part of the Java artifact and **off by default**. Local HTTP/memory sessions remain the normal mode. This change does not start/restart an app, modify a developer database, create credentials/schemas, enable a hosted profile, provision AWS, deploy, or touch Avery's feeding work.
 
+Further preparation: [credential bootstrap/readiness/TLS](CREDENTIAL-BOOTSTRAP-READINESS.md) adds disabled login-slot references, a separately enabled status probe and real pgJDBC TLS conformance tests. These do not enable a hosted environment.
+
 ## Modes and activation
 
 | Mode | Profiles/settings | Behavior |

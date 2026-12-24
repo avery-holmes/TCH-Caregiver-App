@@ -11,12 +11,15 @@ with zipfile.ZipFile(archive) as package:
         "BOOT-INF/classes/care/tch/beta/session/SessionAttributeCodec.class",
         "BOOT-INF/classes/care/tch/beta/session/SharedSessionConfiguration.class",
         "BOOT-INF/classes/care/tch/beta/session/RuntimeSessionPolicy.class",
+        "BOOT-INF/classes/care/tch/beta/operations/ReadinessController.class",
     }
     if not required.issubset(names) or not any(name.startswith("BOOT-INF/lib/spring-session-jdbc-") for name in names):
         raise SystemExit("Runtime archive is missing explicit shared-session wiring.")
     settings = package.read("BOOT-INF/classes/application.properties").decode("utf-8")
     if "tch.sessions.enabled=false" not in settings.splitlines() or "tch.sessions.schema-reviewed=false" not in settings.splitlines():
         raise SystemExit("Shared sessions must remain disabled and schema review off by default.")
+    if "tch.readiness.enabled=false" not in settings.splitlines():
+        raise SystemExit("Readiness must remain disabled by default.")
     if "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.session.SessionAutoConfiguration" not in settings.splitlines():
         raise SystemExit("Automatic session-store switching must remain disabled.")
     leaked = [name for name in package.namelist() if (
@@ -26,6 +29,8 @@ with zipfile.ZipFile(archive) as package:
         or "SessionAttributeCodecPreparationTest" in name
         or "SharedSessionHttpsPreparationTest" in name
         or "SharedSessionHttpFixture" in name
+        or "RuntimeReadinessPreparationTest" in name
+        or "DatabaseTlsPreparationTest" in name
         or name.startswith("BOOT-INF/classes/care/tch/sessionprobe/")
     )]
 if leaked:

@@ -4,12 +4,12 @@
   "Metadata": {
     "TCH::ReviewStatus": {
       "status": "NOT_DEPLOYMENT_READY",
-      "reviewDate": "2026-12-13",
+      "reviewDate": "2026-12-23",
       "plan": "docs/AWS-SHARED-BETA.md",
       "blockedBy": [
         "Explicit paid-resource and deployment approval",
         "Reviewed private network/data/IAM stack outputs",
-        "Hosted startup guard, readiness, CA bundle and proxy configuration",
+        "Hosted profile remains rejected; approved RDS CA bundle/rotation, proxy policy and readiness integration still require review",
         "Native and multi-task session decisions",
         "Inspect managed ALB/task security groups; no direct public application ingress; private RDS"
       ]
@@ -74,6 +74,11 @@
     "PublicExpressSubnets": {
       "Type": "List<AWS::EC2::Subnet::Id>",
       "Description": "Reviewed public Express subnets in at least two AZs. Express creates internet-facing ALB and public task IPs; task port must accept ALB SG only. RDS remains private."
+    },
+    "SessionSecretArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:.+",
+      "Description": "Separate session-only login secret, not runtime/migration/admin credentials."
     }
   },
   "Rules": {
@@ -89,6 +94,27 @@
             ]
           },
           "AssertDescription": "Re-review region availability and costs before changing the initial region."
+        }
+      ]
+    },
+    "DistinctRuntimeSecrets": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "RuntimeSecretArn"
+                  },
+                  {
+                    "Ref": "SessionSecretArn"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Application and session credentials must reference different reviewed secrets."
         }
       ]
     }
@@ -148,7 +174,7 @@
         "TaskRoleArn": {
           "Ref": "TaskRoleArn"
         },
-        "HealthCheckPath": "/actuator/health/readiness",
+        "HealthCheckPath": "/internal/ready",
         "NetworkConfiguration": {
           "Subnets": {
             "Ref": "PublicExpressSubnets"
@@ -173,12 +199,12 @@
           "Environment": [
             {
               "Name": "SPRING_PROFILES_ACTIVE",
-              "Value": "aws"
+              "Value": "aws,shared-session"
             },
             {
               "Name": "TCH_DATABASE_URL",
               "Value": {
-                "Fn::Sub": "jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem"
+                "Fn::Sub": "jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem&currentSchema=public&connectTimeout=5&socketTimeout=10"
               }
             },
             {
@@ -186,6 +212,24 @@
               "Value": {
                 "Ref": "AllowedBrowserOrigin"
               }
+            },
+            {
+              "Name": "TCH_SESSION_DATABASE_URL",
+              "Value": {
+                "Fn::Sub": "jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem&currentSchema=tch_sessions&connectTimeout=5&socketTimeout=10"
+              }
+            },
+            {
+              "Name": "TCH_SESSIONS_ENABLED",
+              "Value": "true"
+            },
+            {
+              "Name": "TCH_SESSIONS_SCHEMA_REVIEWED",
+              "Value": "true"
+            },
+            {
+              "Name": "TCH_READINESS_ENABLED",
+              "Value": "true"
             }
           ],
           "Secrets": [
@@ -199,6 +243,18 @@
               "Name": "TCH_DATABASE_PASSWORD",
               "ValueFrom": {
                 "Fn::Sub": "${RuntimeSecretArn}:password::"
+              }
+            },
+            {
+              "Name": "TCH_SESSION_DATABASE_USERNAME",
+              "ValueFrom": {
+                "Fn::Sub": "${SessionSecretArn}:username::"
+              }
+            },
+            {
+              "Name": "TCH_SESSION_DATABASE_PASSWORD",
+              "ValueFrom": {
+                "Fn::Sub": "${SessionSecretArn}:password::"
               }
             }
           ]

@@ -47,7 +47,7 @@ public class SharedSessionConfiguration {
         config.setUsername(env.getRequiredProperty("tch.sessions.datasource.username"));
         config.setPassword(env.getRequiredProperty("tch.sessions.datasource.password"));
         config.setPoolName("tch-shared-sessions"); config.setMaximumPoolSize(3); config.setMinimumIdle(0);
-        config.setConnectionTimeout(5000); config.setValidationTimeout(3000); config.setInitializationFailTimeout(-1);
+        config.setConnectionTimeout(1500); config.setValidationTimeout(1000); config.setInitializationFailTimeout(-1);
         return new HikariDataSource(config);
     }
     @Bean @Primary DataSourceTransactionManager transactionManager(@Qualifier("applicationDataSource") DataSource source) {

@@ -16,6 +16,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /** Only the JVM's Testcontainers instance; no environment/developer/hosted URL. */
 final class DatabaseRoleFixture implements AutoCloseable {
+    static final List<String> SLOTS = List.of("tch_app_login_a", "tch_app_login_b", "tch_session_login_a", "tch_session_login_b", "tch_migration_login_a", "tch_migration_login_b");
     final String database = "tch_role_probe_" + UUID.randomUUID().toString().replace("-", "");
     final DataSource admin;
     private final JdbcTemplate cluster;
@@ -42,6 +43,25 @@ final class DatabaseRoleFixture implements AutoCloseable {
     void bootstrap() throws Exception {
         runProposal(admin, "bootstrap-roles.proposal.sql", "DISPOSABLE_TEST");
         ownsRoles = true;
+    }
+
+    void bindLoginSlots() throws Exception {
+        runProposal(admin, "bind-login-slots.proposal.sql", "DISPOSABLE_TEST");
+        loginRoles.addAll(SLOTS);
+    }
+
+    DriverManagerDataSource activateTestSlot(String slot, String schema) {
+        if (!SLOTS.contains(slot) || !loginRoles.contains(slot)) throw new IllegalArgumentException("Unexpected disposable login slot");
+        String password = UUID.randomUUID().toString().replace("-", "");
+        // TEST ONLY, generated ephemeral password; not a production secret loader.
+        new JdbcTemplate(admin).execute("ALTER ROLE " + slot + " LOGIN PASSWORD '" + password + "'");
+        return new DriverManagerDataSource(((DriverManagerDataSource) adminSource(schema)).getUrl(), slot, password);
+    }
+
+    void removeTestGrantAuthority() {
+        var postgres = PostgresIntegrationTest.POSTGRES;
+        var superuser = new JdbcTemplate(new DriverManagerDataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()));
+        superuser.execute("REVOKE ADMIN OPTION FOR tch_session_runtime FROM " + bootstrapUser);
     }
 
     static void runProposal(DataSource source, String name, String scope) throws Exception {

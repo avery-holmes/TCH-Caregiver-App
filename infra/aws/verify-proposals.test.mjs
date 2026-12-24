@@ -42,6 +42,11 @@ const regressions = [
   ['force-deleted repository', (p) => { p.data.Resources.Images.Properties.EmptyOnDelete = true; }, /immutable, encrypted/],
   ['deleted recovery snapshot', (p) => { p.data.Resources.Database.DeletionPolicy = 'Delete'; }, /retain recovery/],
   ['release image expiration', (p) => { const target = p.data.Resources.Images.Properties.LifecyclePolicy; const policy = JSON.parse(target.LifecyclePolicyText); policy.rules[0].selection.tagStatus = 'any'; target.LifecyclePolicyText = JSON.stringify(policy); }, /retain tagged release/],
+  ['embedded session password', (p) => { p.data.Resources.SessionDatabaseSecret.Properties.SecretString = 'fictional-test-password'; }, /never embed a password/],
+  ['reused app secret for sessions', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Secrets[3].ValueFrom['Fn::Sub'] = '${RuntimeSecretArn}:password::'; }, /distinct reviewed runtime\/session/],
+  ['unverified session TLS', (p) => { const item = p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.find(e => e.Name === 'TCH_SESSION_DATABASE_URL'); item.Value['Fn::Sub'] = item.Value['Fn::Sub'].replace('verify-full', 'require'); }, /both database URLs/],
+  ['unreviewed health path', (p) => { p.service.Resources.ExpressService.Properties.HealthCheckPath = '/api/session/me'; }, /status-only readiness/],
+  ['missing secret separation rule', (p) => { delete p.service.Rules.DistinctRuntimeSecrets; }, /distinct runtime and session secret parameters/],
 ];
 for (const [name, mutate, expected] of regressions) {
   test(`reject ${name} without exposing credential values`, () => {

@@ -64,13 +64,15 @@ export function inspectProposals({ data, service }) {
   require(Array.isArray(ingress) && ingress.length === 2 && ['ApplicationSecurityGroup', 'MigrationSecurityGroup'].every((name) => ingress.some((rule) => same(rule, {
     IpProtocol: 'tcp', FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: ref(name),
   }))), 'database: only app and migration security groups may enter port 5432');
-  for (const [id, policy] of [['Database', 'Snapshot'], ['RuntimeDatabaseSecret', 'Retain'], ['Images', 'Retain']]) {
+  for (const [id, policy] of [['Database', 'Snapshot'], ['RuntimeDatabaseSecret', 'Retain'], ['SessionDatabaseSecret', 'Retain'], ['Images', 'Retain']]) {
     require(resources[id]?.DeletionPolicy === policy && resources[id]?.UpdateReplacePolicy === policy, `${id}: retain recovery resources on removal/replacement`);
   }
-  const secret = resources.RuntimeDatabaseSecret?.Properties ?? {};
-  let seed;
-  try { seed = JSON.parse(secret.GenerateSecretString?.SecretStringTemplate); } catch { /* handled below */ }
-  require(!Object.hasOwn(secret, 'SecretString') && same(seed, { username: 'tch_app_login_a' }) && secret.GenerateSecretString?.GenerateStringKey === 'password' && secret.GenerateSecretString?.PasswordLength >= 32 && same(secret.KmsKeyId, ref('EncryptionKeyArn')), 'runtime secret: generate encrypted login credentials; never embed a password');
+  for (const [name, username] of [['RuntimeDatabaseSecret', 'tch_app_login_a'], ['SessionDatabaseSecret', 'tch_session_login_a']]) {
+    const secret = resources[name]?.Properties ?? {};
+    let seed;
+    try { seed = JSON.parse(secret.GenerateSecretString?.SecretStringTemplate); } catch { /* handled below */ }
+    require(!Object.hasOwn(secret, 'SecretString') && same(seed, { username }) && secret.GenerateSecretString?.GenerateStringKey === 'password' && secret.GenerateSecretString?.PasswordLength >= 32 && same(secret.KmsKeyId, ref('EncryptionKeyArn')), `${name}: generate encrypted login credentials; never embed a password`);
+  }
   const images = resources.Images?.Properties ?? {};
   require(images.ImageTagMutability === 'IMMUTABLE' && images.EmptyOnDelete === false && images.EncryptionConfiguration?.EncryptionType === 'AES256' && !images.RepositoryPolicyText, 'images: immutable, encrypted, retained repository without an unreviewed access policy required');
   let lifecycle;
@@ -79,13 +81,19 @@ export function inspectProposals({ data, service }) {
   const app = service.Resources?.ExpressService?.Properties ?? {};
   const container = app.PrimaryContainer ?? {};
   const environment = container.Environment ?? [];
-  const url = environment.find((entry) => entry.Name === 'TCH_DATABASE_URL')?.Value?.['Fn::Sub'];
-  require(typeof url === 'string' && url.includes('sslmode=verify-full&sslrootcert=/app/rds-ca.pem'), 'service: verify database hostname using the reviewed CA bundle');
+  for (const [name, schema] of [['TCH_DATABASE_URL', 'public'], ['TCH_SESSION_DATABASE_URL', 'tch_sessions']]) {
+    const url = environment.find((entry) => entry.Name === name)?.Value?.['Fn::Sub'];
+    require(url === 'jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem&currentSchema=' + schema + '&connectTimeout=5&socketTimeout=10', 'service: both database URLs require reviewed hostname/CA verification, schema and bounded timeouts');
+  }
+  require(app.HealthCheckPath === '/internal/ready' && environment.some((e) => e.Name === 'TCH_READINESS_ENABLED' && e.Value === 'true'), 'service: use the reviewed status-only readiness contract');
   require(!environment.some((entry) => /PASSWORD|SECRET|TOKEN/i.test(entry.Name)), 'service: credentials belong in secret references, not environment literals');
   require(same(container.Secrets, [
     { Name: 'TCH_DATABASE_USERNAME', ValueFrom: { 'Fn::Sub': '${RuntimeSecretArn}:username::' } },
     { Name: 'TCH_DATABASE_PASSWORD', ValueFrom: { 'Fn::Sub': '${RuntimeSecretArn}:password::' } },
-  ]), 'service: inject only reviewed runtime credential selectors');
+    { Name: 'TCH_SESSION_DATABASE_USERNAME', ValueFrom: { 'Fn::Sub': '${SessionSecretArn}:username::' } },
+    { Name: 'TCH_SESSION_DATABASE_PASSWORD', ValueFrom: { 'Fn::Sub': '${SessionSecretArn}:password::' } },
+  ]), 'service: inject only distinct reviewed runtime/session credential selectors');
+  require(same(service.Rules?.DistinctRuntimeSecrets?.Assertions?.[0]?.Assert, { 'Fn::Not': [{ 'Fn::Equals': [ref('RuntimeSecretArn'), ref('SessionSecretArn')] }] }), 'service: require distinct runtime and session secret parameters');
   require(same(container.Image, ref('ImageUri')) && service.Parameters?.ImageUri?.AllowedPattern?.endsWith('@sha256:[a-f0-9]{64}'), 'service: deploy reviewed image digests');
   require(app.ScalingTarget?.MinTaskCount === 1 && app.ScalingTarget?.MaxTaskCount === 1, 'service: preserve reviewed task bound; shared sessions still required');
   return {
