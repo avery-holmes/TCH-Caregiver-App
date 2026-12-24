@@ -61,6 +61,8 @@
               <include>**/SessionAttributeCodecPreparationTest.java</include>
               <include>**/SharedSessionHttpPreparationTest.java</include>
               <include>**/SharedSessionHttpsPreparationTest.java</include>
+              <include>**/RuntimeReadinessPreparationTest.java</include>
+              <include>**/DatabaseTlsPreparationTest.java</include>
             </includes>
             <reportsDirectory>${project.build.directory}/session-preparation-reports</reportsDirectory>
           </configuration>

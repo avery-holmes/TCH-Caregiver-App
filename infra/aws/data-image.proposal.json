@@ -4,7 +4,7 @@
   "Metadata": {
     "TCH::ReviewStatus": {
       "status": "NOT_DEPLOYMENT_READY",
-      "reviewDate": "2026-12-13",
+      "reviewDate": "2026-12-23",
       "plan": "docs/OPERATIONAL-READINESS.md",
       "blockedBy": [
         "Explicit cloud expenditure/deployment approval",
@@ -285,6 +285,34 @@
           }
         ]
       }
+    },
+    "SessionDatabaseSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Condition": "CreateReviewedDataResources",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "TCH session-only credential proposal; login/grants/activation/rotation remain separate reviewed bootstrap work",
+        "KmsKeyId": {
+          "Ref": "EncryptionKeyArn"
+        },
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"tch_session_login_a\"}",
+          "GenerateStringKey": "password",
+          "PasswordLength": 32,
+          "ExcludePunctuation": true
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "TCH"
+          },
+          {
+            "Key": "DataClassification",
+            "Value": "synthetic-only"
+          }
+        ]
+      }
     }
   },
   "Outputs": {
@@ -310,6 +338,12 @@
           "Images",
           "RepositoryUri"
         ]
+      }
+    },
+    "SessionSecretArn": {
+      "Condition": "CreateReviewedDataResources",
+      "Value": {
+        "Ref": "SessionDatabaseSecret"
       }
     }
   }

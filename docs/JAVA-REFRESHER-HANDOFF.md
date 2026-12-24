@@ -4,6 +4,8 @@ Checkpoint: 2026-12-20. This document coordinates the hands-on Java chat with in
 
 Infrastructure update 2026-12-23: the tested session codec is promoted into optional runtime wiring, with profile/flag gates, separate database pools, initialization checks and local HTTPS tests. The default app still uses memory sessions. Your reported Java checkpoint/feeding ownership below remain unchanged until you report new progress. See [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md); do not replace your controller lesson with TLS/infrastructure study.
 
+Next infrastructure checkpoint: [credential/readiness/TLS preparation](CREDENTIAL-BOOTSTRAP-READINESS.md) adds disabled A/B login bindings, rotation tests, a status-only readiness controller and PostgreSQL certificate/hostname verification. Your assigned feeding files and V3 remain yours. Optional read-only comparison: the readiness controller receives a collaborator through its constructor and returns HTTP 200/503 via ResponseEntity, while your validation endpoint returns boolean 200 for well-formed requests. Explain that difference without changing your agreed feeding API or implementing credential/TLS infrastructure as a lesson.
+
 ## Your current track and ownership
 
 Your last reported checkpoint was a `FeedingRequest` record (`doseMl`, `rateMlPerHour`, `notes`), service validation with BigDecimal/try-catch/compareTo, an initial JdbcTemplate repository constructor, and 12 passing local service tests. You were implementing a temporary `POST /api/feedings/validate` controller and learning dependency injection, HTTP/REST, then persistence. That status is reported, not reverified against your active IntelliJ worktree. Update this checkpoint as you complete lessons; do not restart already-mastered material.

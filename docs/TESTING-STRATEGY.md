@@ -23,6 +23,7 @@ Codex changes stay on separate branches/PRs. Current hardening branch `codex/pos
 | Infrastructure preparation | Offline CloudFormation schema lint, gate truth tables and unsafe-proposal regression tests | No account credentials or provisioning; static success never means deployment-ready |
 | Database-role preparation | Fresh guarded targets, non-superuser bootstrap, restricted logins, migrations, DML and denied privileges | No existing-role reconciliation, future-table grants or hosted activation |
 | Runtime sessions/HTTPS | Repository/codec checks, startup-policy units, actual BetaApplication HTTP sharing/replacement and local TLS tests | Default memory mode remains; no hosted proxy/device/RDS claim; temporary scoped certificate trust only |
+| Credentials/readiness/DB TLS | Disabled slot bindings, real non-admin activation/rotation and partial-grant rollback, status-only refusal/permission-loss probe, pgJDBC trust/hostname rejection | Generated disposable credentials/certificates only; secret loading, RDS activation/failover and hosted policy remain unimplemented |
 
 Use parameterized tests for meaningful policy dimensions (contributor/viewer roles, mutation kinds, owner removal/demotion). Give each case a readable name and independent fixture. Avoid combinatorial input explosions, duplicate tests of the same branch, mocks that mirror implementation, percentage-only coverage gates, and API assertions against an endpoint not yet implemented.
 

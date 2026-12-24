@@ -29,6 +29,9 @@ class RuntimeSessionPolicyTest {
         var tls = shared().withProperty("server.ssl.enabled", "true").withProperty("server.servlet.session.cookie.secure", "true").withProperty("server.ssl.enabled-protocols", "TLSv1.3,TLSv1.2");
         tls.setActiveProfiles("local", "shared-session", "https-local"); RuntimeSessionPolicy.validate(tls);
     }
+    @Test void readinessCannotBeEnabledForMemoryMode() {
+        assertThrows(IllegalStateException.class, () -> RuntimeSessionPolicy.validate(memory().withProperty("tch.readiness.enabled", "true")));
+    }
     static Stream<Arguments> unsafe() {
         return Stream.of(
             scenario("flag without profile", e -> e.setActiveProfiles("local")),

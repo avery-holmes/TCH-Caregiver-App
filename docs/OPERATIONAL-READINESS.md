@@ -6,6 +6,8 @@ Additional preparation 2026-12-14: [shared sessions and database roles](SESSION-
 
 ## Prepared artifacts
 
+Credential/readiness extension: [CREDENTIAL-BOOTSTRAP-READINESS.md](CREDENTIAL-BOOTSTRAP-READINESS.md) documents disabled login bindings, actual rotation/TLS tests, opt-in status-only readiness and separate proposed app/session secrets. Hosted startup, credential application, CA bundle/proxy policy and deployment approval remain blocked.
+
 Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
 
 | Artifact | Prepared behavior | Still required |

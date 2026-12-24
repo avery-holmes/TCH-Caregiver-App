@@ -25,14 +25,17 @@ public class SecurityConfig {
 
     @Bean SecurityFilterChain security(HttpSecurity http, ObjectMapper json,
             @Value("${tch.auth-attempt-limit}") int attemptLimit,
+            @Value("${tch.readiness.enabled:false}") boolean readinessEnabled,
             @Qualifier("corsConfigurationSource") CorsConfigurationSource corsSource) throws Exception {
         http.cors(cors -> cors.configurationSource(corsSource))
             .csrf(Customizer.withDefaults())
-            .authorizeHttpRequests(rules -> rules
-                .requestMatchers(HttpMethod.GET, "/api/session/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/session/register", "/api/session/login").permitAll()
-                .requestMatchers("/error").permitAll()
-                .anyRequest().authenticated())
+            .authorizeHttpRequests(rules -> {
+                if (readinessEnabled) rules.requestMatchers(HttpMethod.GET, "/internal/ready").permitAll();
+                rules.requestMatchers(HttpMethod.GET, "/api/session/csrf").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/session/register", "/api/session/login").permitAll()
+                    .requestMatchers("/error").permitAll()
+                    .anyRequest().authenticated();
+            })
             .requestCache(cache -> cache.disable())
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> res.sendError(401))
