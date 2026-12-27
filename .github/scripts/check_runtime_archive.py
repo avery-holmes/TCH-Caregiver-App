@@ -26,6 +26,7 @@ with zipfile.ZipFile(archive) as package:
         name.startswith("BOOT-INF/classes/operations/")
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
+        or "SharedSessionSecurityPreparationTest" in name
         or "SessionAttributeCodecPreparationTest" in name
         or "SharedSessionHttpsPreparationTest" in name
         or "SharedSessionHttpFixture" in name

@@ -60,6 +60,7 @@
               <include>**/JdbcSharedSessionPreparationTest.java</include>
               <include>**/SessionAttributeCodecPreparationTest.java</include>
               <include>**/SharedSessionHttpPreparationTest.java</include>
+              <include>**/SharedSessionSecurityPreparationTest.java</include>
               <include>**/SharedSessionHttpsPreparationTest.java</include>
               <include>**/RuntimeReadinessPreparationTest.java</include>
               <include>**/DatabaseTlsPreparationTest.java</include>
