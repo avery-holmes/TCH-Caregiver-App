@@ -2,6 +2,8 @@
 
 Checkpoint 2026-12-29, stacked on draft #36. This extends the test-only coordinator rehearsal with bounded provider waiting and read-only metadata mapping. No SDK, network endpoint, secret-value reader, credential mutation, production journal or hosted profile is added. Feeding Java files/tests/V3 and application/frontend/authentication behavior remain unchanged.
 
+Follow-up: [bounded pagination/local transport conformance](PAGINATION-TRANSPORT-CONFORMANCE.md) now permits a complete result within three pages/200 unique versions and exercises a literal-loopback-only HTTP projection harness. Earlier statements below that every pagination token fails closed describe the prior checkpoint. The new harness is not a remote AWS client and does not change the remaining hosted/SDK gates.
+
 ## Implemented boundary
 
 | Piece | Behavior | Limit |

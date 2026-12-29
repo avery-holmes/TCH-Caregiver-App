@@ -83,4 +83,42 @@ class ProviderBoundaryPreparationTest {
             }
         } finally { release.countDown(); caller.shutdownNow(); assertThat(caller.awaitTermination(2, TimeUnit.SECONDS)).isTrue(); }
     }
+
+    @Test void paginatedLoopbackHttpAndFreshPostgresProofRecordVerifiedCheckpoint() throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var pages = new AtomicInteger(); var handlers = Executors.newFixedThreadPool(2);
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(handlers);
+        server.createContext("/metadata", exchange -> {
+            try (exchange) {
+                var request = json.readTree(exchange.getRequestBody().readNBytes(8193));
+                var response = json.createObjectNode().put("ARN", intent.binding().secretArn());
+                if ("DescribeSecret".equals(exchange.getRequestHeaders().getFirst("X-TCH-Metadata-Operation"))) {
+                    var stages = response.putObject("VersionIdsToStages");
+                    stages.putArray(intent.expectedCurrent().toString()).add("AWSCURRENT"); stages.putArray(intent.pendingVersion().toString()).add("AWSPENDING");
+                } else {
+                    pages.incrementAndGet();
+                    boolean second = request.hasNonNull("NextToken");
+                    response.putArray("Versions").addObject().put("VersionId", (second ? intent.pendingVersion() : intent.expectedCurrent()).toString());
+                    if (!second) response.put("NextToken", "fixture-page-two");
+                }
+                byte[] bytes = json.writeValueAsBytes(response); exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        var endpoint = java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/metadata");
+        var transport = new LoopbackMetadataTransport(endpoint, intent.binding(), clock);
+        try (transport; var activation = DisposableCredentialActivation.begin(fixture, "DISPOSABLE_TEST", intent.binding().slot()); var budget = Budget.defaults()) {
+            activation.commit(); var proof = new DisposableCredentialProbe(fixture, intent, Map.of(intent.pendingRead(), activation), clock);
+            var adapter = new CredentialMetadataAdapter(intent, transport, (request, context) -> proof.probe(request), clock);
+            var collected = coordinator.collect(intent, claim, adapter, budget).orElseThrow();
+            assertThat(pages).hasValue(2); assertThat(collected.observation().returnedVersion()).isEqualTo(intent.pendingRead());
+            assertThat(coordinator.recordVerifiedOutcome(collected)).isTrue();
+            assertThat(journal.read(intent)).isEqualTo(new DisposableActivationJournal.Snapshot(Phase.VERIFIED, 2));
+        } finally {
+            transport.close(); server.stop(0); handlers.shutdownNow();
+            assertThat(handlers.awaitTermination(2, TimeUnit.SECONDS)).isTrue(); assertThat(transport.awaitStopped(Duration.ofSeconds(2))).isTrue();
+        }
+    }
 }

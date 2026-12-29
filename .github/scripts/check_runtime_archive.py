@@ -36,6 +36,8 @@ with zipfile.ZipFile(archive) as package:
         or "BoundedCredentialProviders" in name
         or "CredentialMetadataAdapter" in name
         or "ProviderBoundaryPreparationTest" in name
+        or "CredentialPaginationTest" in name
+        or "LoopbackMetadataTransport" in name
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

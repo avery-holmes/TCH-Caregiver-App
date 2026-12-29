@@ -34,11 +34,12 @@ class CredentialMetadataAdapterTest {
         }
         public VersionPage listVersions(ListRequest request, CallContext context) {
             calls.add("list"); assertThat(request.secretId()).isEqualTo(intent.binding().secretArn()); assertThat(request.includeDeprecated()).isTrue();
-            assertThat(request.maxResults()).isEqualTo(100); assertThat(request.nextToken()).isNull(); assertThat(context.remaining()).isPositive();
-            var versions = fault.equals("version-without-value") ? List.of(intent.expectedCurrent().toString())
+            assertThat(request.maxResults()).isEqualTo(100); if (!fault.equals("nonadvancing-page")) assertThat(request.nextToken()).isNull(); assertThat(context.remaining()).isPositive();
+            var versions = fault.equals("nonadvancing-page") && request.nextToken() != null ? List.<String>of()
+                : fault.equals("version-without-value") ? List.of(intent.expectedCurrent().toString())
                 : fault.equals("duplicate-versions") ? List.of(intent.pendingVersion().toString(), intent.pendingVersion().toString())
                 : List.of(intent.expectedCurrent().toString(), intent.pendingVersion().toString());
-            return new VersionPage(intent.binding().secretArn(), versions, fault.equals("pagination") ? "fictional-private-next-token" : null, NOW.minusSeconds(5));
+            return new VersionPage(intent.binding().secretArn(), versions, fault.equals("nonadvancing-page") ? "fictional-private-next-token" : null, NOW.minusSeconds(5));
         }
     }
     private CredentialMetadataAdapter adapter(FixtureTransport transport) {
@@ -57,7 +58,7 @@ class CredentialMetadataAdapterTest {
         }
     }
     @ParameterizedTest(name = "metadata contract rejects {0}")
-    @ValueSource(strings = {"wrong-arn", "deleted", "ambiguous-current", "missing-current", "version-without-value", "pagination", "duplicate-versions", "stale-metadata", "future-metadata"})
+    @ValueSource(strings = {"wrong-arn", "deleted", "ambiguous-current", "missing-current", "version-without-value", "nonadvancing-page", "duplicate-versions", "stale-metadata", "future-metadata"})
     void incompleteOrMismatchedMetadataCannotProduceLoginEvidence(String fault) {
         var transport = new FixtureTransport(); transport.fault = fault;
         try (var runner = new BoundedCredentialProviders(1); var budget = Budget.defaults()) {

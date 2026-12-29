@@ -47,6 +47,7 @@ final class BoundedCredentialProviders implements AutoCloseable {
             totalNanos = total.toNanos(); callNanos = perCall.toNanos(); this.ticker = ticker; started = ticker.getAsLong();
         }
         static Budget defaults() { return new Budget(Duration.ofSeconds(6), Duration.ofSeconds(2)); }
+        CallContext startCall() { if (!available()) throw unavailable(); return new CallContext(this); }
         boolean available() { return !cancelled.get() && !Thread.currentThread().isInterrupted() && remaining() > 0; }
         private long remaining() { return totalNanos - (ticker.getAsLong() - started); }
         void cancel() { cancelled.set(true); var future = active.get(); if (future != null) future.cancel(true); }
@@ -83,7 +84,7 @@ final class BoundedCredentialProviders implements AutoCloseable {
     }
     <T> T call(Budget budget, Work<T> work) throws InterruptedException {
         if (closed.get() || budget == null || !budget.available()) throw unavailable();
-        var context = new CallContext(budget); context.check();
+        var context = budget.startCall(); context.check();
         var future = new FutureTask<T>(() -> { context.check(); T value = work.run(context); context.check(); return value; });
         if (!budget.active.compareAndSet(null, future)) { future.cancel(true); throw unavailable(); }
         try {

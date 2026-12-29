@@ -68,12 +68,22 @@ final class CredentialMetadataAdapter implements Providers {
         try {
             context.check(); if (!approved.pendingRead().equals(request)) throw unavailable();
             Instant started = clock.instant();
-            var response = transport.listVersions(new ListRequest(request.secretId(), true, 100, null), context); context.check();
-            if (!request.secretId().equals(response.arn()) || response.nextToken() != null
-                || new HashSet<>(response.versionIds()).size() != response.versionIds().size()) throw unavailable();
-            for (var id : response.versionIds()) validateId(id);
-            if (!response.versionIds().contains(request.versionId().toString())) throw unavailable();
-            return new Version(approved.binding(), request, oldest(started, response.observedAt()));
+            Instant observed = started;
+            var versions = new HashSet<String>(); var tokens = new HashSet<String>(); String token = null;
+            for (int page = 0; page < 3; page++) {
+                context.check();
+                var response = transport.listVersions(new ListRequest(request.secretId(), true, 100, token), context); context.check();
+                if (!request.secretId().equals(response.arn())) throw unavailable();
+                Instant measured = oldest(started, response.observedAt()); if (measured.isBefore(observed)) observed = measured;
+                for (var id : response.versionIds()) { validateId(id); if (!versions.add(id) || versions.size() > 200) throw unavailable(); }
+                token = response.nextToken();
+                if (token == null) {
+                    if (!versions.contains(request.versionId().toString())) throw unavailable();
+                    return new Version(approved.binding(), request, observed);
+                }
+                if (token.isEmpty() || token.length() > 4096 || token.chars().anyMatch(Character::isISOControl) || !tokens.add(token)) throw unavailable();
+            }
+            throw unavailable(); // complete results required, even if the pin appeared on an earlier page
         } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new InterruptedException("Metadata provider interrupted"); }
         catch (Exception failure) { throw unavailable(); }
     }

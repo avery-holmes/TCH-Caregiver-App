@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Pagination follow-up 2026-12-29: [bounded pagination/local HTTP conformance](PAGINATION-TRANSPORT-CONFORMANCE.md) adds isolated loop/transport tests. Your current hands-on ticket remains TCH-005 SELECT/FROM/WHERE; no progress or code change is assumed in your worktree. Bounded loops/helper composition are optional connections to earlier Java lessons, not assignments to implement HTTP clients or replace your feeding persistence work.
+
 Provider follow-up 2026-12-29: [deadlines/cancellation and metadata contracts](PROVIDER-DEADLINES-METADATA.md) adds bounded, isolated provider tests. This does not move your learning checkpoint: TCH-005 SELECT/FROM/WHERE remains next until you report progress. Java interfaces and parameters are optional connections to earlier lessons; concurrency/cloud adapters are not new assignments and your feeding persistence work remains yours.
 
 Coordinator follow-up 2026-12-29: [ownership/fresh-evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds isolated claim/permission and read-only probe tests. These are optional examples of SQL filters and injected collaborators; your current ticket remains TCH-005 SELECT/FROM/WHERE. No learner progress or code change is assumed, and no lease/secret infrastructure lesson replaces your feeding persistence work.

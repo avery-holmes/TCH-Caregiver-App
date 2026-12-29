@@ -16,6 +16,8 @@ Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS
 
 [Provider deadline/metadata preparation](PROVIDER-DEADLINES-METADATA.md) adds finite provider wait/capacity and cancellation boundaries plus read-only metadata contracts. Native HTTP/SDK deadlines, live transport, bounded pagination and credential action dispatch remain unimplemented; this is not hosted readiness.
 
+[Pagination/local transport conformance](PAGINATION-TRANSPORT-CONFORMANCE.md) now prepares bounded metadata pagination and tests native JDK HTTP waiting/cancellation against a local projection server. This supersedes the missing-pagination statement above; signed AWS transport, hosted TLS and external actions remain unimplemented.
+
 Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
 
 | Artifact | Prepared behavior | Still required |
