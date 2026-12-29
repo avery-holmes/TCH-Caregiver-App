@@ -26,6 +26,10 @@ jobs:
           node-version: 24
       - name: Test proposal guardrails
         run: node --test infra/aws/verify-proposals.test.mjs
+      - name: Validate pinned public RDS trust offline
+        run: |
+          node --test infra/aws/verify-trust.test.mjs
+          node infra/aws/verify-trust.mjs
       - name: Inspect static preparation (deployment stays blocked)
         run: node infra/aws/verify-proposals.mjs
       - name: Set up isolated schema-validation tooling
@@ -100,6 +104,11 @@ jobs:
       - name: Verify prepared container image (no registry push or deployment)
         working-directory: .
         run: docker build --tag tch-shared-beta-ci ./server
+      - name: Verify image has read-only pinned public trust as non-root
+        working-directory: .
+        run: |
+          docker run --rm --entrypoint sh tch-shared-beta-ci -c 'test "$(id -u)" = 10001 && test -r /app/rds-ca.pem && test ! -w /app/rds-ca.pem && sha256sum /app/rds-ca.pem' > "$RUNNER_TEMP/tch-image-trust.txt"
+          python3 -c 'import json,os; from pathlib import Path; expected=json.loads(Path("server/trust/manifest.json").read_text())["sha256"]+"  /app/rds-ca.pem"; actual=(Path(os.environ["RUNNER_TEMP"])/"tch-image-trust.txt").read_text().strip(); assert actual == expected, "Image public trust digest mismatch"'
 
   shared-session-preparation:
     name: Runtime session and HTTPS preparation

@@ -24,6 +24,8 @@ with zipfile.ZipFile(archive) as package:
         raise SystemExit("Automatic session-store switching must remain disabled.")
     leaked = [name for name in package.namelist() if (
         name.startswith("BOOT-INF/classes/operations/")
+        or "DisposableCredentialActivation" in name
+        or "CredentialActivationPreparationTest" in name
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

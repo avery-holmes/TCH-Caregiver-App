@@ -81,6 +81,11 @@ export function inspectProposals({ data, service }) {
   const app = service.Resources?.ExpressService?.Properties ?? {};
   const container = app.PrimaryContainer ?? {};
   const environment = container.Environment ?? [];
+  require(same(environment.filter(e => e.Name === 'TCH_ALLOWED_ORIGIN'), [{ Name: 'TCH_ALLOWED_ORIGIN', Value: ref('AllowedBrowserOrigin') }])
+    && service.Parameters?.AllowedBrowserOrigin?.AllowedPattern === 'https://[a-zA-Z0-9.-]+', 'service: preserve the reviewed HTTPS origin reference and constraint');
+  require(same(environment.filter(e => e.Name === 'SERVER_FORWARD_HEADERS_STRATEGY'), [{ Name: 'SERVER_FORWARD_HEADERS_STRATEGY', Value: 'none' }]), 'service: forwarded headers must remain untrusted until ingress review');
+  require(same(environment.filter(e => e.Name === 'SERVER_SERVLET_SESSION_COOKIE_SECURE'), [{ Name: 'SERVER_SERVLET_SESSION_COOKIE_SECURE', Value: 'true' }]), 'service: Secure session cookies must be explicit');
+  require(same(environment.filter(e => e.Name === 'SPRING_PROFILES_ACTIVE'), [{ Name: 'SPRING_PROFILES_ACTIVE', Value: 'aws,shared-session' }]), 'service: preserve the blocked hosted profile; never add a local bypass');
   for (const [name, schema] of [['TCH_DATABASE_URL', 'public'], ['TCH_SESSION_DATABASE_URL', 'tch_sessions']]) {
     const url = environment.find((entry) => entry.Name === name)?.Value?.['Fn::Sub'];
     require(url === 'jdbc:postgresql://${DatabaseHost}:5432/tch_beta?sslmode=verify-full&sslrootcert=/app/rds-ca.pem&currentSchema=' + schema + '&connectTimeout=5&socketTimeout=10', 'service: both database URLs require reviewed hostname/CA verification, schema and bounded timeouts');

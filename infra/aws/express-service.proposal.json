@@ -230,6 +230,14 @@
             {
               "Name": "TCH_READINESS_ENABLED",
               "Value": "true"
+            },
+            {
+              "Name": "SERVER_FORWARD_HEADERS_STRATEGY",
+              "Value": "none"
+            },
+            {
+              "Name": "SERVER_SERVLET_SESSION_COOKIE_SECURE",
+              "Value": "true"
             }
           ],
           "Secrets": [

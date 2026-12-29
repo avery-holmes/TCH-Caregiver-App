@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Infrastructure follow-up 2026-12-29: [credential activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS.md) rehearses password/LOGIN commit and rollback using generated test credentials, and pins public RDS root certificates in the image. These are independent infrastructure tasks. Your next ticket remains TCH-005 SELECT/FROM/WHERE; no new progress in your worktree has been assumed or inspected. The catalog WHERE filters are an optional connection to current SQL study; secret rotation/TLS internals are not assigned lessons.
+
 The learning conversation reports that you connected the validation controller/service, registered and authenticated a fictional account with CSRF protection, and received `true` from `/api/feedings/validate`. You then covered constructor injection and Mockito setup, followed by SQL data types, constraints, primary/foreign keys, relationships, junction tables and `INSERT INTO`. Your latest exercise introduced `DEFAULT` in multi-row inserts; **Lesson 7 / TCH-005: `SELECT`, `FROM`, `WHERE`** is the next pending assignment. Do not restart the controller lesson or assume all its negative HTTP cases were demonstrated.
 
 Earlier, you reported 12 passing service tests. That historical count has not been re-executed here after your constructor/test changes. No learner tests are included in this branch's CI counts.

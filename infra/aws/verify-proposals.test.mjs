@@ -24,6 +24,10 @@ test('CLI static success cannot be mistaken for release approval', () => {
 });
 
 const regressions = [
+  ['unreviewed origin substitution', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.find(e => e.Name === 'TCH_ALLOWED_ORIGIN').Value = 'http://localhost:8083'; }, /HTTPS origin/],
+  ['implicit proxy trust', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.find(e => e.Name === 'SERVER_FORWARD_HEADERS_STRATEGY').Value = 'framework'; }, /forwarded headers/],
+  ['nonsecure cookies', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.find(e => e.Name === 'SERVER_SERVLET_SESSION_COOKIE_SECURE').Value = 'false'; }, /Secure session/],
+  ['local profile bypass', (p) => { p.service.Resources.ExpressService.Properties.PrimaryContainer.Environment.find(e => e.Name === 'SPRING_PROFILES_ACTIVE').Value = 'local,aws,shared-session'; }, /local bypass/],
   ['enabled approval default', (p) => { p.data.Parameters.DeploymentApproval.Default = 'EXPLICITLY_APPROVED'; }, /approval must default off/],
   ['enabled readiness default', (p) => { p.service.Parameters.RuntimeReadiness.Default = 'REVIEWED_READY'; }, /readiness must default blocked/],
   ['missing second gate', (p) => { p.data.Conditions.CreateReviewedDataResources['Fn::And'].splice(1, 1); }, /gates must all apply/],

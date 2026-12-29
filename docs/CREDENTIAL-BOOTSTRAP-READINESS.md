@@ -2,6 +2,8 @@
 
 Checkpoint 2026-12-23. This prepares an operator workflow and tests its independent pieces. It does not enable hosted startup, connect to AWS/RDS, fetch secrets/certificates, provision resources, modify an existing database, deploy, or change Avery's feeding Java work/V3.
 
+Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS.md) adds a generated-credential transaction rehearsal and a real public regional CA bundle with pinned provenance, offline validation and read-only image packaging. The original checkpoint below describes draft #32; claims that the CA is not packaged are historical. Hosted credentials/startup/deployment remain blocked. The current learning checkpoint is SELECT/FROM/WHERE in [the Java handoff](JAVA-REFRESHER-HANDOFF.md).
+
 ## What is implemented
 
 - `infra/postgres/bind-login-slots.proposal.sql` creates six fresh, disabled login slots in a marked disposable probe database. It grants only their intended group membership and never reads/applies a password or enables LOGIN. It is outside Flyway/application startup and refuses normal/existing targets.

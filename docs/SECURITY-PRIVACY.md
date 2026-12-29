@@ -10,7 +10,7 @@ Updated 2026-12-27. TCH remains a synthetic-data development/portfolio applicati
 | Account preview | Spring Security sessions, password hashing, CSRF and an exact configured browser origin | Local/test runtime only; not production identity assurance or device validation |
 | Child access | PostgreSQL profiles, photos, caregiver memberships/invitations and server-side role enforcement | Synthetic fixtures; real-data permissions/consent and retention remain unreviewed |
 | Shared sessions | Explicitly enabled JDBC sessions with separate database permissions, credential-free serialized identity and live membership checks | Default remains servlet memory sessions; hosted/mixed profiles are rejected |
-| Transport | Temporary loopback HTTPS and PostgreSQL certificate/hostname verification tests | No hosted certificate, RDS trust bundle, ingress/proxy trust or deployment |
+| Transport | Temporary loopback HTTPS/PostgreSQL verification tests; pinned public RDS regional roots packaged read-only | No hosted certificate, approved live DB identity, ingress/proxy trust or deployment |
 | Operational preparation | Disabled login slots, status-only readiness, gated infrastructure proposals and CI | No operational secret activation, paid resources, production audit trail or actual cloud recovery evidence |
 
 These changes are in stacked draft PRs, not automatically merged into main. An older checkout or a running local server may not contain them. Use the branch/commit and CI evidence for the feature being reviewed; do not infer runtime state from this document alone.
@@ -37,5 +37,7 @@ Exclude personal images/data, local environment files, generated Expo state, dep
 6. Complete appropriate security/privacy and regulatory review before real health information. Functionality, passing tests and encryption alone do not establish compliance.
 
 Implementation sequence and evidence: [testing strategy](TESTING-STRATEGY.md), [operational readiness](OPERATIONAL-READINESS.md). Learner ownership/current SQL checkpoint: [Java handoff](JAVA-REFRESHER-HANDOFF.md).
+
+Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS.md) describes the disposable-only activation rehearsal and public trust packaging, plus remaining operational secret/version/recovery and ingress/throttle blockers. No real credentials or hosted profile are activated.
 
 Reference behavior checked 2026-12-27: [Spring Security 6.5 CORS](https://docs.spring.io/spring-security/reference/6.5/servlet/integrations/cors.html), [CSRF](https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html), [Spring Session 3.5 expiry API](https://docs.spring.io/spring-session/reference/3.5/api.html). Passing results must be taken from the PR's actual CI run, not inferred from test source.

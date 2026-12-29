@@ -5,3 +5,6 @@
 !pom.xml
 !src/
 !src/**
+!trust/
+!trust/us-east-1-bundle.pem
+!trust/manifest.json

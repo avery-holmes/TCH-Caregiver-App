@@ -1,0 +1,2 @@
+# Preserve the reviewed public certificate bundle byte-for-byte on Windows/Linux.
+server/trust/us-east-1-bundle.pem -text

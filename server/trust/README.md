@@ -1,0 +1,7 @@
+# Public RDS trust material
+
+This directory contains public root certificates only, not private keys or credentials. `us-east-1-bundle.pem` is the regional Amazon RDS bundle fetched from the AWS HTTPS URL recorded in `manifest.json`. Its reviewed content is pinned by a bundle SHA-256 and individual DER certificate fingerprints. CI validates bytes, roots and remaining validity offline; builds never download replacement trust automatically.
+
+The image copies this bundle read-only to `/app/rds-ca.pem`. This prepares the path already used by the gated database URL proposals. It does not approve a DB endpoint/CA choice, turn on a hosted profile, change global JVM trust or establish a real RDS connection. Hosted runtime remains blocked.
+
+To rotate: obtain the regional bundle through verified HTTPS; compare current AWS documentation and the approved DB CA inventory; review root identities, validity and fingerprints; replace bundle/manifest together in a reviewed PR; run `node --test infra/aws/verify-trust.test.mjs` and `node infra/aws/verify-trust.mjs`; rebuild and verify the new image against an approved synthetic endpoint before promotion. Preserve the previous image/trust for reviewed recovery. Do not remove active trust during server-certificate rotation or add intermediates/private material to this directory. The manifest pins provenance and bytes, not independent certification of AWS identity or approval of a live account.
