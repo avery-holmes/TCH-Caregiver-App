@@ -131,6 +131,8 @@ The [version-pinned recovery guide](../docs/VERSION-PINNED-CREDENTIAL-RECOVERY.m
 
 The [coordinator/evidence follow-up](../docs/COORDINATOR-OWNERSHIP-EVIDENCE.md) prepares DB-timed ownership claims and read-only fresh-login evidence in the same isolated test harness. It does not activate a hosted coordinator or execute secret changes. Normal Maven verify runs the new unit/database tests; the runtime archive excludes these helpers.
 
+The [provider deadline/metadata guide](../docs/PROVIDER-DEADLINES-METADATA.md) adds bounded collection waits, cancellation and typed read-only metadata contracts. It uses no AWS SDK/account and requests no secret values. These remain test-only preparation; cancellation is cooperative and no external credential action is executed.
+
 The [runtime session/HTTPS guide](../docs/RUNTIME-SESSIONS-HTTPS.md) describes explicitly enabled local JDBC sessions, restricted pools and direct loopback TLS. Default mode remains memory sessions. The extended test profile (`./mvnw -B -ntp -Psession-preparation test` with Java 21/Docker) exercises the actual application; normal tests check default mode/startup policy. Hosted policy, DB/proxy TLS, credentials, recovery and device/security review remain gates. Avery's [Java refresher handoff](../docs/JAVA-REFRESHER-HANDOFF.md) preserves his feeding ownership and lessons.
 
 BCrypt, cookie session-ID rotation, HttpOnly cookies, CSRF and the explicit-origin CORS policy remain. No credential/token is stored in AsyncStorage. Base configuration requires secure cookies; loopback HTTP `local`/`test` testing disables Secure only for that local environment. Sessions are currently process-memory sessions, expire after 30 minutes and are lost on restart. Account/profile data persists in PostgreSQL.

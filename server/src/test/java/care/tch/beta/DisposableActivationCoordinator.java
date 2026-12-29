@@ -57,12 +57,24 @@ final class DisposableActivationCoordinator {
     }
 
     Optional<Collected> collect(Intent intent, Claim claim, CredentialEvidenceCollector.Sources sources) {
-        return owned(intent, claim, () -> {
+        try (var budget = BoundedCredentialProviders.Budget.defaults()) {
+            return collect(intent, claim, BoundedCredentialProviders.Providers.adapt(sources), budget);
+        }
+    }
+    Optional<Collected> collect(Intent intent, Claim claim, BoundedCredentialProviders.Providers sources, BoundedCredentialProviders.Budget budget) {
+        if (intent == null || claim == null || !intent.operationId().equals(claim.operationId()) || budget == null) throw rejected();
+        if (!budget.available()) return Optional.empty();
+        try {
+            requireCurrent(claim, false);
             var snapshot = journal.read(intent);
-            var observation = CredentialEvidenceCollector.collect(intent, sources, clock);
+            if (!budget.available()) return Optional.empty();
+            var observation = CredentialEvidenceCollector.collect(intent, BoundedCredentialProviders.SHARED.bind(sources, budget), clock);
+            if (!budget.available()) return Optional.empty();
+            requireCurrent(claim, false);
             if (!snapshot.equals(journal.read(intent))) throw rejected();
+            if (!budget.available()) return Optional.empty();
             return observation.map(value -> new Collected(intent, claim, snapshot, value));
-        }, false);
+        } catch (Exception failure) { throw rejected(); }
     }
 
     Decision decision(Collected collected) {

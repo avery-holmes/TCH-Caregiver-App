@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Provider follow-up 2026-12-29: [deadlines/cancellation and metadata contracts](PROVIDER-DEADLINES-METADATA.md) adds bounded, isolated provider tests. This does not move your learning checkpoint: TCH-005 SELECT/FROM/WHERE remains next until you report progress. Java interfaces and parameters are optional connections to earlier lessons; concurrency/cloud adapters are not new assignments and your feeding persistence work remains yours.
+
 Coordinator follow-up 2026-12-29: [ownership/fresh-evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds isolated claim/permission and read-only probe tests. These are optional examples of SQL filters and injected collaborators; your current ticket remains TCH-005 SELECT/FROM/WHERE. No learner progress or code change is assumed, and no lease/secret infrastructure lesson replaces your feeding persistence work.
 
 Recovery preparation 2026-12-29: [version-pinned credential recovery](VERSION-PINNED-CREDENTIAL-RECOVERY.md) adds isolated intent/checkpoint tests and explicit-column, parameterized SELECT/WHERE examples. This does not move your learning checkpoint, provide feeding persistence code or assign triggers/secret infrastructure as current lessons. TCH-005 remains next until you report further progress.

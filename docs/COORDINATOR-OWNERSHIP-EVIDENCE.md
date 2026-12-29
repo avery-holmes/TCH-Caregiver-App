@@ -2,6 +2,8 @@
 
 Checkpoint 2026-12-29. Stacked on draft #35. This extends the disposable recovery rehearsal with database-timed ownership and read-only evidence collection. All code remains in test sources; there is no SDK, executable credential command, application feature/migration, cloud call or hosted activation. Avery's feeding Java files/tests and V3 remain untouched.
 
+Follow-up: [provider deadlines/metadata contracts](PROVIDER-DEADLINES-METADATA.md) wires bounded provider waits and cancellation into collection, adds typed read-only metadata projections and tests cancellation/recovery. References below to unimplemented provider deadlines describe native/end-to-end transport deadlines; the new wait boundary does not certify SDK/socket abort behavior.
+
 ## Implemented behavior
 
 | Component | Prepared behavior | Proof boundary |

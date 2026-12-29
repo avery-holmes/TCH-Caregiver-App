@@ -14,6 +14,8 @@ Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS
 
 [Coordinator ownership/evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds disposable DB-timed claims and fresh read-only evidence checks. It controls journal writes only; remote action fencing, bounded provider IO, operational privileges and deployment remain separate work.
 
+[Provider deadline/metadata preparation](PROVIDER-DEADLINES-METADATA.md) adds finite provider wait/capacity and cancellation boundaries plus read-only metadata contracts. Native HTTP/SDK deadlines, live transport, bounded pagination and credential action dispatch remain unimplemented; this is not hosted readiness.
+
 Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
 
 | Artifact | Prepared behavior | Still required |

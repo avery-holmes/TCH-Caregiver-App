@@ -33,6 +33,9 @@ with zipfile.ZipFile(archive) as package:
         or "DisposableCredentialProbe" in name
         or "CredentialEvidenceCollector" in name
         or "CoordinatorOwnershipPreparationTest" in name
+        or "BoundedCredentialProviders" in name
+        or "CredentialMetadataAdapter" in name
+        or "ProviderBoundaryPreparationTest" in name
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name
