@@ -1,5 +1,7 @@
 # Synthetic beta: operational preparation
 
+Read-only provider/recovery update 2026-12-29: [offline SDK translation and receipt/fresh-proof contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) are tested in isolation. A pinned test-only SDK uses a replacement HTTP engine with no sockets. No live client, operational attempt schema, secret-value handler, dispatcher or retry loop is installed. Native hosted transport/identity policy and uncertain-action settlement remain gates.
+
 Updated 2026-12-13. These are offline proposals and tests, **not deployment approval**. No AWS credentials, account validation, provisioning, image push, paid resources, or patient data are involved. Static checks cannot verify actual network isolation, permissions, service quotas, recovery, or hosted application behavior.
 
 Additional preparation 2026-12-14: [shared sessions and database roles](SESSION-AND-DATABASE-ROLES.md) defines restricted identities, disposable-only bootstrap SQL, permission tests and an isolated session repository proof. No hosted session/bootstrap is enabled. The runtime secret seed names proposed login `tch_app_login_a`; its NOLOGIN group is `tch_runtime`.

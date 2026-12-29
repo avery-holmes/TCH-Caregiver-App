@@ -38,6 +38,11 @@ with zipfile.ZipFile(archive) as package:
         or "ProviderBoundaryPreparationTest" in name
         or "CredentialPaginationTest" in name
         or "LoopbackMetadataTransport" in name
+        or "AwsReadOnlyMetadataAdapter" in name
+        or "OfflineSecretsManagerFixture" in name
+        or "RecoveryReconciliationContract" in name
+        or name.startswith("BOOT-INF/lib/secretsmanager-")
+        or name.startswith("BOOT-INF/lib/sdk-core-")
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

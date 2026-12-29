@@ -14,6 +14,8 @@
   <name>TCH synthetic beta service</name>
   <properties>
     <java.version>21</java.version>
+    <!-- Offline provider-model/serialization conformance only; never a runtime SDK. -->
+    <tch.aws-sdk-test-version>2.61.8</tch.aws-sdk-test-version>
     <tch.test-output-directory>${project.build.directory}/test-classes</tch.test-output-directory>
   </properties>
   <dependencies>
@@ -28,6 +30,13 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId><artifactId>secretsmanager</artifactId><version>${tch.aws-sdk-test-version}</version><scope>test</scope>
+      <exclusions>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>netty-nio-client</artifactId></exclusion>
+      </exclusions>
+    </dependency>
   </dependencies>
   <build>
     <testOutputDirectory>${tch.test-output-directory}</testOutputDirectory>

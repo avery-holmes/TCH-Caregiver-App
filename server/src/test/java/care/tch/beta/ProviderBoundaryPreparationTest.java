@@ -84,6 +84,27 @@ class ProviderBoundaryPreparationTest {
         } finally { release.countDown(); caller.shutdownNow(); assertThat(caller.awaitTermination(2, TimeUnit.SECONDS)).isTrue(); }
     }
 
+    @Test void sdkMetadataAndAcknowledgedFixtureCommitRequireFreshProofAndSingleOwnedCheckpoint() throws Exception {
+        var attempt = new RecoveryReconciliationContract.Attempt(UUID.randomUUID(), intent, claim, journal.read(intent), clock.instant());
+        try (var sdk = new OfflineSecretsManagerFixture(intent);
+             var activation = DisposableCredentialActivation.begin(fixture, "DISPOSABLE_TEST", intent.binding().slot()); var budget = Budget.defaults()) {
+            activation.commit();
+            var receipt = new RecoveryReconciliationContract.Receipt(attempt, RecoveryReconciliationContract.Completion.ACKNOWLEDGED, clock.instant());
+            assertThat(RecoveryReconciliationContract.reconcile(attempt, receipt, null, clock.instant()))
+                .isEqualTo(RecoveryReconciliationContract.Resolution.COLLECT_FRESH_EVIDENCE);
+            var proof = new DisposableCredentialProbe(fixture, intent, Map.of(intent.pendingRead(), activation), clock);
+            var adapter = new CredentialMetadataAdapter(intent, new AwsReadOnlyMetadataAdapter(intent.binding(), sdk.client, clock),
+                (request, context) -> proof.probe(request), clock);
+            var collected = coordinator.collect(intent, claim, adapter, budget).orElseThrow();
+            assertThat(RecoveryReconciliationContract.reconcile(attempt, receipt, collected, clock.instant()))
+                .isEqualTo(RecoveryReconciliationContract.Resolution.RECORD_VERIFIED);
+            assertThat(journal.read(intent)).isEqualTo(attempt.checkpoint()); // pure contract made no write
+            assertThat(coordinator.recordVerifiedOutcome(collected)).isTrue();
+            assertThat(coordinator.recordVerifiedOutcome(collected)).isFalse(); // original revision cannot advance twice
+            assertThat(journal.read(intent)).isEqualTo(new DisposableActivationJournal.Snapshot(Phase.VERIFIED, 2));
+        }
+    }
+
     @Test void paginatedLoopbackHttpAndFreshPostgresProofRecordVerifiedCheckpoint() throws Exception {
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
         var pages = new AtomicInteger(); var handlers = Executors.newFixedThreadPool(2);

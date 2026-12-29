@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Read-only provider/recovery follow-up 2026-12-29: [offline SDK translation and reconciliation contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) adds isolated metadata and acknowledgement/fresh-proof tests. Your next hands-on ticket remains TCH-005 SELECT/FROM/WHERE. Injected collaborators and explicit return values are optional connections to earlier Java lessons; no SDK/recovery assignment or feeding code is added to your learning track.
+
 Pagination follow-up 2026-12-29: [bounded pagination/local HTTP conformance](PAGINATION-TRANSPORT-CONFORMANCE.md) adds isolated loop/transport tests. Your current hands-on ticket remains TCH-005 SELECT/FROM/WHERE; no progress or code change is assumed in your worktree. Bounded loops/helper composition are optional connections to earlier Java lessons, not assignments to implement HTTP clients or replace your feeding persistence work.
 
 Provider follow-up 2026-12-29: [deadlines/cancellation and metadata contracts](PROVIDER-DEADLINES-METADATA.md) adds bounded, isolated provider tests. This does not move your learning checkpoint: TCH-005 SELECT/FROM/WHERE remains next until you report progress. Java interfaces and parameters are optional connections to earlier lessons; concurrency/cloud adapters are not new assignments and your feeding persistence work remains yours.

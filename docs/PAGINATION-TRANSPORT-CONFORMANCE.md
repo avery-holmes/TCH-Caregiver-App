@@ -1,5 +1,7 @@
 # Bounded pagination and local transport conformance
 
+Follow-up: [read-only SDK translation/recovery contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) now tests real SDK models/serialization entirely in-process and a pure receipt/fresh-proof contract. The no-SDK statement below describes this earlier increment; the follow-up adds a pinned test-only dependency, with no live client or runtime SDK.
+
 Checkpoint 2026-12-29, stacked on draft #37. This extends the test-only metadata rehearsal. No AWS SDK/account request, credential value read, remote endpoint, application route, deployment or paid resource is introduced. Avery's feeding worktree/classes/tests/V3 remain untouched.
 
 ## Implemented pagination
