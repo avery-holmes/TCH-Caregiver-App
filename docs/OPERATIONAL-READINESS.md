@@ -12,6 +12,8 @@ Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS
 
 [Version-pinned recovery preparation](VERSION-PINNED-CREDENTIAL-RECOVERY.md) now tests metadata pinning, a disposable checkpoint journal and recovery decisions after lost responses. It does not satisfy the operational journal, IAM/secret adapters, fenced coordinator or recovery release gates.
 
+[Coordinator ownership/evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds disposable DB-timed claims and fresh read-only evidence checks. It controls journal writes only; remote action fencing, bounded provider IO, operational privileges and deployment remain separate work.
+
 Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
 
 | Artifact | Prepared behavior | Still required |

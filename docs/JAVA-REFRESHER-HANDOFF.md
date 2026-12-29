@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Coordinator follow-up 2026-12-29: [ownership/fresh-evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds isolated claim/permission and read-only probe tests. These are optional examples of SQL filters and injected collaborators; your current ticket remains TCH-005 SELECT/FROM/WHERE. No learner progress or code change is assumed, and no lease/secret infrastructure lesson replaces your feeding persistence work.
+
 Recovery preparation 2026-12-29: [version-pinned credential recovery](VERSION-PINNED-CREDENTIAL-RECOVERY.md) adds isolated intent/checkpoint tests and explicit-column, parameterized SELECT/WHERE examples. This does not move your learning checkpoint, provide feeding persistence code or assign triggers/secret infrastructure as current lessons. TCH-005 remains next until you report further progress.
 
 Infrastructure follow-up 2026-12-29: [credential activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS.md) rehearses password/LOGIN commit and rollback using generated test credentials, and pins public RDS root certificates in the image. These are independent infrastructure tasks. Your next ticket remains TCH-005 SELECT/FROM/WHERE; no new progress in your worktree has been assumed or inspected. The catalog WHERE filters are an optional connection to current SQL study; secret rotation/TLS internals are not assigned lessons.

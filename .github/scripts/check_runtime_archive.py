@@ -29,6 +29,10 @@ with zipfile.ZipFile(archive) as package:
         or "CredentialRecoveryPlan" in name
         or "CredentialRecoveryJournalPreparationTest" in name
         or "DisposableActivationJournal" in name
+        or "DisposableActivationCoordinator" in name
+        or "DisposableCredentialProbe" in name
+        or "CredentialEvidenceCollector" in name
+        or "CoordinatorOwnershipPreparationTest" in name
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

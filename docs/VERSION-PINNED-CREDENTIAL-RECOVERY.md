@@ -2,6 +2,8 @@
 
 Checkpoint 2026-12-29. Builds on draft #34. This is an executable **disposable protocol rehearsal**, not an operational rotation service. It adds no AWS SDK/client, credential command, Spring bean, application migration or hosted startup. Only synthetic metadata and the existing generated Testcontainers credentials are used. Avery's feeding worktree/classes/tests/V3 remain untouched.
 
+Follow-up: [coordinator ownership/evidence preparation](COORDINATOR-OWNERSHIP-EVIDENCE.md) adds an optional disposable claim/guard extension, ownership-aware journal writes, bracketed evidence collection and a new-connection probe. The baseline protocol below remains a reference; this follow-up still does not implement an external-action executor or AWS adapter.
+
 ## Implemented artifacts
 
 - `CredentialRecoveryPlan`: test-source-only immutable intent, observations, bounded recovery decisions and proposed request metadata. A pending read always includes explicit SecretId/VersionId. A promotion request includes AWSCURRENT, the pinned pending MoveToVersionId and the expected-current RemoveFromVersionId. The planner performs no side effects and accepts only generated probe database names, fixed app/session slots and synthetic account-zero secret identifiers. UUID version IDs are a rehearsal subset of AWS's version-ID format.
