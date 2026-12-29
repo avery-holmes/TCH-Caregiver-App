@@ -10,6 +10,8 @@ Credential/readiness extension: [CREDENTIAL-BOOTSTRAP-READINESS.md](CREDENTIAL-B
 
 Follow-up 2026-12-29: [activation/HTTPS preparation](CREDENTIAL-ACTIVATION-HTTPS.md) adds a disposable-only password/LOGIN transaction rehearsal and pinned public regional roots with offline/image verification. It prepares the previously missing CA file, not an approved RDS endpoint or hosted runtime. The linked document supersedes earlier missing-bundle statements and records operational secret/version recovery, proxy/throttle and device gates still outstanding.
 
+[Version-pinned recovery preparation](VERSION-PINNED-CREDENTIAL-RECOVERY.md) now tests metadata pinning, a disposable checkpoint journal and recovery decisions after lost responses. It does not satisfy the operational journal, IAM/secret adapters, fenced coordinator or recovery release gates.
+
 Updated 2026-12-23: [runtime sessions/HTTPS](RUNTIME-SESSIONS-HTTPS.md) promotes credential-free sessions into default-off local wiring. Direct loopback TLS is tested; hosted/mixed profiles and remote DB URLs remain rejected. This does not satisfy AWS gates or authorize provisioning/deployment.
 
 | Artifact | Prepared behavior | Still required |

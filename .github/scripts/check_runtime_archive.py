@@ -26,6 +26,9 @@ with zipfile.ZipFile(archive) as package:
         name.startswith("BOOT-INF/classes/operations/")
         or "DisposableCredentialActivation" in name
         or "CredentialActivationPreparationTest" in name
+        or "CredentialRecoveryPlan" in name
+        or "CredentialRecoveryJournalPreparationTest" in name
+        or "DisposableActivationJournal" in name
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

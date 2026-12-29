@@ -2,6 +2,8 @@
 
 Checkpoint: 2026-12-29. Based on draft #33. This increment uses generated test credentials and public AWS root certificates. It does not fetch account secrets, activate real roles, enable hosted startup, provision, deploy or touch the Java-learning worktree.
 
+Follow-up: [version-pinned recovery preparation](VERSION-PINNED-CREDENTIAL-RECOVERY.md) adds a metadata-only planner and disposable PostgreSQL checkpoint journal, with version/binding immutability, compare-and-set and lost-response tests. References below to an unimplemented durable journal describe the operational journal; the new rehearsal does not install one in the application or implement AWS adapters/fenced execution.
+
 ## Implemented preparation
 
 | Piece | Actual behavior | Limit |
