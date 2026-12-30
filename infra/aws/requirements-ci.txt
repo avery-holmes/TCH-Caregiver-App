@@ -1,0 +1,2 @@
+# Isolated validation tooling only; no application/runtime dependency changes.
+cfn-lint==1.63.0

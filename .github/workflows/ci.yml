@@ -3,16 +3,49 @@ name: TCH CI
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  pull_request: {}
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  infrastructure:
+    name: Infrastructure proposal safety (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test proposal guardrails
+        run: node --test infra/aws/verify-proposals.test.mjs
+      - name: Validate pinned public RDS trust offline
+        run: |
+          node --test infra/aws/verify-trust.test.mjs
+          node infra/aws/verify-trust.mjs
+      - name: Inspect static preparation (deployment stays blocked)
+        run: node infra/aws/verify-proposals.mjs
+      - name: Set up isolated schema-validation tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate CloudFormation schemas without AWS credentials
+        run: |
+          python -m venv "$RUNNER_TEMP/tch-cfn-lint"
+          "$RUNNER_TEMP/tch-cfn-lint/bin/python" -m pip install -r infra/aws/requirements-ci.txt
+          "$RUNNER_TEMP/tch-cfn-lint/bin/cfn-lint" --regions us-east-1 --template infra/aws/express-service.proposal.json infra/aws/data-image.proposal.json
+
   typecheck:
     name: TypeScript and Jest Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,13 +53,93 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check
         run: npm run typecheck
 
       - name: Run unit tests
         run: npm test -- --ci --runInBand
+
+  java-api:
+    name: Java API and access-control tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - name: Verify disposable PostgreSQL runtime
+        run: docker info
+      - name: Verify service against isolated PostgreSQL (Flyway and authorization)
+        run: bash ./mvnw -B -ntp verify
+      - name: Verify preparation stays outside the runtime archive
+        working-directory: .
+        run: python3 .github/scripts/check_runtime_archive.py
+      - name: Summarize Java test results
+        if: ${{ always() }}
+        working-directory: .
+        run: python3 .github/scripts/summarize_java_tests.py
+      - name: Retain synthetic Java test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-test-results-${{ github.run_attempt }}
+          path: server/target/surefire-reports/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify prepared container image (no registry push or deployment)
+        working-directory: .
+        run: docker build --tag tch-shared-beta-ci ./server
+      - name: Verify image has read-only pinned public trust as non-root
+        working-directory: .
+        run: |
+          docker run --rm --entrypoint sh tch-shared-beta-ci -c 'test "$(id -u)" = 10001 && test -r /app/rds-ca.pem && test ! -w /app/rds-ca.pem && sha256sum /app/rds-ca.pem' > "$RUNNER_TEMP/tch-image-trust.txt"
+          python3 -c 'import json,os; from pathlib import Path; expected=json.loads(Path("server/trust/manifest.json").read_text())["sha256"]+"  /app/rds-ca.pem"; actual=(Path(os.environ["RUNNER_TEMP"])/"tch-image-trust.txt").read_text().strip(); assert actual == expected, "Image public trust digest mismatch"'
+
+  shared-session-preparation:
+    name: Runtime session and HTTPS preparation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - name: Verify disposable PostgreSQL runtime
+        run: docker info
+      - name: Verify runtime wiring, repository, codec and two-node HTTP/TLS
+        run: bash ./mvnw -B -ntp -Psession-preparation test
+      - name: Summarize session preparation separately
+        if: ${{ always() }}
+        working-directory: .
+        run: python3 .github/scripts/summarize_java_tests.py --directory server/target/session-preparation-reports --title "Runtime session and HTTPS preparation (disposable targets)"
+      - name: Retain synthetic session preparation reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-preparation-results-${{ github.run_attempt }}
+          path: server/target/session-preparation-reports/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 7

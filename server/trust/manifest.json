@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "region": "us-east-1",
+  "sourceUrl": "https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem",
+  "retrievedOn": "2026-12-29",
+  "sha256": "b1711d12bae51838581281e23b6cb97b1074016873b4dafc80ed14002462dd77",
+  "certificates": [
+    {
+      "sha256": "e4ce41d069f4bdcdb714259058961ee42ed18cf2bf627a3d647aff25437d4b68",
+      "subject": "C=US\nO=Amazon Web Services\\, Inc.\nOU=Amazon RDS\nST=WA\nCN=Amazon RDS us-east-1 Root CA RSA2048 G1\nL=Seattle",
+      "validFrom": "2021-05-25T22:34:57.000Z",
+      "validTo": "2061-05-25T23:34:57.000Z"
+    },
+    {
+      "sha256": "1c753cf0334ff82a47e0d3205839c8549b7d9a8a3d9a685cccecc80f82fe97e6",
+      "subject": "C=US\nO=Amazon Web Services\\, Inc.\nOU=Amazon RDS\nST=WA\nCN=Amazon RDS us-east-1 Root CA RSA4096 G1\nL=Seattle",
+      "validFrom": "2021-05-25T22:38:35.000Z",
+      "validTo": "2121-05-25T23:38:35.000Z"
+    },
+    {
+      "sha256": "82d99e9e409703044c3f886f87a0408c96cd74dee2c9ba920e6553a32e372539",
+      "subject": "C=US\nO=Amazon Web Services\\, Inc.\nOU=Amazon RDS\nST=WA\nCN=Amazon RDS us-east-1 Root CA ECC384 G1\nL=Seattle",
+      "validFrom": "2021-05-25T22:41:55.000Z",
+      "validTo": "2121-05-25T23:41:55.000Z"
+    }
+  ]
+}

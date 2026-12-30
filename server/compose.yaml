@@ -1,0 +1,19 @@
+name: tch-local-postgres
+services:
+  postgres:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: tch_synthetic
+      POSTGRES_USER: tch_local
+      POSTGRES_PASSWORD: ${TCH_DATABASE_PASSWORD:?Set TCH_DATABASE_PASSWORD for this local synthetic database}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - tch_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tch_local -d tch_synthetic"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  tch_postgres:

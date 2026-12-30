@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+  <groupId>care.tch</groupId>
+  <artifactId>tch-beta-service</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>TCH synthetic beta service</name>
+  <properties>
+    <java.version>21</java.version>
+    <!-- Offline provider-model/serialization conformance only; never a runtime SDK. -->
+    <tch.aws-sdk-test-version>2.61.8</tch.aws-sdk-test-version>
+    <tch.test-output-directory>${project.build.directory}/test-classes</tch.test-output-directory>
+  </properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+    <dependency><groupId>org.springframework.session</groupId><artifactId>spring-session-jdbc</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId><artifactId>secretsmanager</artifactId><version>${tch.aws-sdk-test-version}</version><scope>test</scope>
+      <exclusions>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>netty-nio-client</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency><groupId>software.amazon.awssdk</groupId><artifactId>apache5-client</artifactId><version>${tch.aws-sdk-test-version}</version><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <testOutputDirectory>${tch.test-output-directory}</testOutputDirectory>
+    <testResources>
+      <testResource><directory>src/test/resources</directory></testResource>
+      <testResource><directory>../infra/postgres</directory><targetPath>operations</targetPath></testResource>
+    </testResources>
+    <plugins>
+    <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+  </plugins></build>
+  <!-- Extended PostgreSQL/HTTP/TLS proofs; runtime activation uses explicit Spring settings. -->
+  <profiles>
+    <profile>
+      <id>session-preparation</id>
+      <properties><tch.test-output-directory>${project.build.directory}/session-preparation-test-classes</tch.test-output-directory></properties>
+      <build>
+        <plugins>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId>
+          <executions><execution>
+            <id>session-preparation-tests</id><phase>generate-test-sources</phase>
+            <goals><goal>add-test-source</goal></goals>
+            <configuration><sources><source>src/session-preparation/java</source></sources></configuration>
+          </execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <includes>
+              <include>**/JdbcSharedSessionPreparationTest.java</include>
+              <include>**/SessionAttributeCodecPreparationTest.java</include>
+              <include>**/SharedSessionHttpPreparationTest.java</include>
+              <include>**/SharedSessionSecurityPreparationTest.java</include>
+              <include>**/SharedSessionHttpsPreparationTest.java</include>
+              <include>**/RuntimeReadinessPreparationTest.java</include>
+              <include>**/DatabaseTlsPreparationTest.java</include>
+            </includes>
+            <reportsDirectory>${project.build.directory}/session-preparation-reports</reportsDirectory>
+          </configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
+</project>

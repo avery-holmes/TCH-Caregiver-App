@@ -1,13 +1,25 @@
 {
   "expo": {
-    "name": "TCH",
+    "name": "TCH Demo",
     "slug": "tch-caregiver-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "tch",
     "userInterfaceStyle": "automatic",
-    "ios": {},
+    "ios": {
+      "bundleIdentifier": "com.averyholmes.tch.demo",
+      "buildNumber": "1"
+    },
     "android": {
+      "package": "com.averyholmes.tch.demo",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -15,7 +27,13 @@
     },
     "plugins": [
       "expo-router",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-splash-screen",
+      ["expo-image-picker", {
+        "photosPermission": "Choose an optional sample photo for a child profile.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }]
     ],
     "experiments": {
       "typedRoutes": true,
