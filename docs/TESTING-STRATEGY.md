@@ -1,5 +1,7 @@
 # TCH automated testing responsibilities and strategy
 
+The [hosted identity/recovery-review increment](HOSTED-IDENTITY-UNCERTAIN-RECOVERY.md) adds fifteen offline identity-policy cases and twelve normal PostgreSQL cases. Tests distinguish terminated client sessions from full server crashes and keep UNKNOWN evidence immutable. CI validates all three CloudFormation proposals offline. The runtime archive excludes the review helper/test and all operations SQL; Avery's feeding work remains separate.
+
 The [native transport/durable-attempt increment](NATIVE-SDK-DURABLE-ATTEMPTS.md) adds twelve loopback HTTPS and eleven disposable PostgreSQL cases to normal Maven verify. Tests cover native cookies/TLS/redirects/limits/deadlines and database ownership, uncertainty, immutability, rollback and contention. No learner feeding implementation or tests are included.
 
 The [read-only provider/recovery follow-up](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) adds ten offline SDK-model cases, fifteen pure reconciliation cases and one PostgreSQL composition case to normal Maven verify. The SDK is pinned and test-scoped; its replacement HTTP engine opens no sockets. The archive checker rejects new helpers and SDK service/core jars. Extended session/HTTPS tests remain a separate profile; learner feeding tests/V3 are unchanged.

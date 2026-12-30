@@ -1,0 +1,50 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "OFFLINE PROPOSAL ONLY. Dedicated ECS metadata reader identity; creates nothing with defaults. No service, credentials or secret values.",
+  "Parameters": {
+    "DeploymentApproval": { "Type": "String", "Default": "NOT_APPROVED", "AllowedValues": ["NOT_APPROVED", "EXPLICITLY_APPROVED"] },
+    "IdentityReview": { "Type": "String", "Default": "BLOCKED", "AllowedValues": ["BLOCKED", "REVIEWED_READY"] },
+    "ApprovedSecretResource": { "Type": "String", "Default": "UNCONFIGURED", "AllowedPattern": "UNCONFIGURED|tch-[a-zA-Z0-9/_+=.@-]{1,150}-[a-zA-Z0-9]{6}", "Description": "Exact reviewed TCH secret resource name including its six-character ARN suffix, in this stack account/region. No wildcard or partial ARN." },
+    "MetadataVpcEndpoint": { "Type": "String", "Default": "UNCONFIGURED", "AllowedPattern": "UNCONFIGURED|vpce-[a-f0-9]{17}", "Description": "Reviewed existing Secrets Manager VPC endpoint; this proposal does not create it." }
+  },
+  "Conditions": {
+    "DeployMetadataReader": { "Fn::And": [
+      { "Fn::Equals": [{ "Ref": "DeploymentApproval" }, "EXPLICITLY_APPROVED"] },
+      { "Fn::Equals": [{ "Ref": "IdentityReview" }, "REVIEWED_READY"] },
+      { "Fn::Equals": [{ "Ref": "AWS::Region" }, "us-east-1"] },
+      { "Fn::Not": [{ "Fn::Equals": [{ "Ref": "ApprovedSecretResource" }, "UNCONFIGURED"] }] },
+      { "Fn::Not": [{ "Fn::Equals": [{ "Ref": "MetadataVpcEndpoint" }, "UNCONFIGURED"] }] }
+    ] }
+  },
+  "Resources": {
+    "MetadataReaderRole": {
+      "Type": "AWS::IAM::Role",
+      "Condition": "DeployMetadataReader",
+      "Properties": {
+        "Description": "Proposed separate read-only metadata task identity. Not the app, task execution or credential-activation role.",
+        "MaxSessionDuration": 3600,
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow", "Principal": { "Service": "ecs-tasks.amazonaws.com" }, "Action": "sts:AssumeRole",
+            "Condition": {
+              "StringEquals": { "aws:SourceAccount": { "Ref": "AWS::AccountId" } },
+              "ArnLike": { "aws:SourceArn": { "Fn::Sub": "arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:*" } }
+            }
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "ExactSecretMetadataOnly",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow", "Action": ["secretsmanager:DescribeSecret", "secretsmanager:ListSecretVersionIds"],
+              "Resource": { "Fn::Sub": "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${ApprovedSecretResource}" },
+              "Condition": { "StringEquals": { "aws:RequestedRegion": "us-east-1", "aws:SourceVpce": { "Ref": "MetadataVpcEndpoint" } } }
+            }]
+          }
+        }]
+      }
+    }
+  }
+}

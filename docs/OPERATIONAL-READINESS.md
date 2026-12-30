@@ -1,5 +1,7 @@
 # Synthetic beta: operational preparation
 
+Identity/recovery update 2026-12-30: [dedicated metadata-reader identity and uncertain review](HOSTED-IDENTITY-UNCERTAIN-RECOVERY.md) provides a disabled IAM proposal and disposable quarantine/session-interruption tests. Live workload credentials, authenticated late receipts, settlement, hosted validation and deployment remain gates. Merging the preparation files does not approve cloud use or provision a role.
+
 Read-only provider/recovery update 2026-12-29: [offline SDK translation and receipt/fresh-proof contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) are tested in isolation. A pinned test-only SDK uses a replacement HTTP engine with no sockets. No live client, operational attempt schema, secret-value handler, dispatcher or retry loop is installed. Native hosted transport/identity policy and uncertain-action settlement remain gates.
 
 Updated 2026-12-13. These are offline proposals and tests, **not deployment approval**. No AWS credentials, account validation, provisioning, image push, paid resources, or patient data are involved. Static checks cannot verify actual network isolation, permissions, service quotas, recovery, or hosted application behavior.
