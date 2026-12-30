@@ -6,7 +6,7 @@ const ref = (name) => ({ Ref: name });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Deliberately small: unsupported expressions fail rather than being assumed safe.
-function evaluate(expression, values, conditions, seen = new Set()) {
+export function evaluate(expression, values, conditions, seen = new Set()) {
   if (typeof expression === 'string') return expression;
   if (!expression || typeof expression !== 'object') throw Error('Unsupported condition');
   const entries = Object.entries(expression);

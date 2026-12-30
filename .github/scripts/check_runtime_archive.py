@@ -44,6 +44,8 @@ with zipfile.ZipFile(archive) as package:
         or "NativeSdkMetadataFixture" in name
         or "DisposableRecoveryAttempts" in name
         or "DurableRecoveryAttemptPreparationTest" in name
+        or "DisposableRecoveryReview" in name
+        or "UncertainRecoveryReviewPreparationTest" in name
         or name.startswith("BOOT-INF/lib/secretsmanager-")
         or name.startswith("BOOT-INF/lib/sdk-core-")
         or name.startswith("BOOT-INF/lib/apache5-client-")

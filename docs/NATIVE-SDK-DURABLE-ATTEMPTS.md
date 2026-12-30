@@ -1,5 +1,7 @@
 # Native SDK transport and durable recovery attempts
 
+Follow-up: [hosted identity proposal and uncertain recovery review](HOSTED-IDENTITY-UNCERTAIN-RECOVERY.md) adds a disabled dedicated-role proposal, durable review quarantine and database-session interruption tests. It does not enable a hosted credential source, settle unknown actions or grant retry.
+
 Checkpoint 2026-12-29. This remains test-only preparation using generated local TLS certificates, fictional signing credentials and disposable PostgreSQL. It adds no live AWS client, operational schema, dispatcher, feeding endpoint or deployment.
 
 ## Native transport and identity policy

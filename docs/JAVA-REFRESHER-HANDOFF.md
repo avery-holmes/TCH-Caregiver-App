@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Hosted identity/review follow-up 2026-12-30: [gated metadata-reader policy and uncertain recovery review](HOSTED-IDENTITY-UNCERTAIN-RECOVERY.md) adds offline IAM checks and disposable session-interruption/quarantine tests. Your hands-on ticket remains TCH-005 SELECT/FROM/WHERE, and your feeding worktree/classes/tests/V3 stay untouched. Main now includes the independent development stack through merged #40; do not reset or merge your learning worktree automatically to follow it.
+
 Native transport/attempt follow-up 2026-12-29: [local SDK HTTPS and durable attempt preparation](NATIVE-SDK-DURABLE-ATTEMPTS.md) tests the native client and disposable metadata tables. TCH-005 SELECT/FROM/WHERE remains your next ticket; attempt lookups are optional SQL reading. Your feeding files/tests/V3 and worktree remain untouched. Approved GitHub integration does not merge your Java-learning branch or advance your lesson.
 
 Read-only provider/recovery follow-up 2026-12-29: [offline SDK translation and reconciliation contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) adds isolated metadata and acknowledgement/fresh-proof tests. Your next hands-on ticket remains TCH-005 SELECT/FROM/WHERE. Injected collaborators and explicit return values are optional connections to earlier Java lessons; no SDK/recovery assignment or feeding code is added to your learning track.

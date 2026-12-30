@@ -26,6 +26,10 @@ jobs:
           node-version: 24
       - name: Test proposal guardrails
         run: node --test infra/aws/verify-proposals.test.mjs
+      - name: Verify metadata identity remains a gated offline proposal
+        run: |
+          node --test infra/aws/verify-metadata-identity.test.mjs
+          node infra/aws/verify-metadata-identity.mjs
       - name: Validate pinned public RDS trust offline
         run: |
           node --test infra/aws/verify-trust.test.mjs
@@ -40,7 +44,7 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/tch-cfn-lint"
           "$RUNNER_TEMP/tch-cfn-lint/bin/python" -m pip install -r infra/aws/requirements-ci.txt
-          "$RUNNER_TEMP/tch-cfn-lint/bin/cfn-lint" --regions us-east-1 --template infra/aws/express-service.proposal.json infra/aws/data-image.proposal.json
+          "$RUNNER_TEMP/tch-cfn-lint/bin/cfn-lint" --regions us-east-1 --template infra/aws/express-service.proposal.json infra/aws/data-image.proposal.json infra/aws/metadata-reader.proposal.json
 
   typecheck:
     name: TypeScript and Jest Checks
