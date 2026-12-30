@@ -74,6 +74,8 @@ Run TypeScript checking separately with `npm run typecheck`. GitHub Actions runs
 
 ## Family walkthrough milestone
 
+Start with the [prototype delivery roadmap](docs/PROTOTYPE-DELIVERY-ROADMAP.md). Milestone A uses the offline-only `preview`/`demo-testflight` profiles and needs no AWS or feeding backend. Milestone B adds the hosted shared beta after Avery's feeding implementation. Run `npm run check:demo-delivery` for local preparation; no signed installable build or distribution is claimed. The [tester runbook](docs/PROTOTYPE-TESTER-RUNBOOK.md) lists Apple/EAS owner actions and physical-device gates.
+
 The latest integration includes PostgreSQL account/child sharing and the tested session/security foundation. [Native SDK HTTPS and durable recovery preparation](docs/NATIVE-SDK-DURABLE-ATTEMPTS.md) remains isolated to tests and disposable databases. Feeding persistence is still Avery's Java-learning work; hosted multi-device beta testing, live Epic access and real-data use remain pending.
 
 ### Version 2 account/profile increment

@@ -13,6 +13,7 @@ import { defaultDemoIdentity } from "@/data/demoCarePlan";
 import { loadDemoProfile, saveDemoProfile } from "@/data/storage/profileRepository";
 import type { DemoProfile, ProfileIdentity } from "@/domain/profile";
 import { normalizeProfileIdentity } from "@/domain/profile";
+import { TchBrand } from "@/components/TchBrand";
 
 export function ProfileGate({ children }: {
   children: (profile: DemoProfile) => ReactNode;
@@ -95,7 +96,9 @@ export function ProfileGate({ children }: {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.eyebrow}>TCH · FAMILY WALKTHROUGH</Text>
+        <TchBrand />
+        <View style={styles.card}>
+        <Text style={styles.eyebrow}>FICTIONAL FAMILY WALKTHROUGH</Text>
         <Text style={styles.title}>Set up your demo</Text>
         <Text style={styles.body}>
           Try logging care and reviewing the timeline with a synthetic profile.
@@ -147,22 +150,24 @@ export function ProfileGate({ children }: {
             <Text style={styles.body}>Your demo aliases are saved for the next visit. Existing care history is preserved.</Text>
           </>
         )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F5F7F4", justifyContent: "center" },
-  content: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 18, width: "100%", maxWidth: 560, alignSelf: "center" },
-  eyebrow: { color: "#1F6D55", fontSize: 12, fontWeight: "700" },
-  title: { color: "#263B31", fontSize: 30, fontWeight: "700" },
+  screen: { flex: 1, backgroundColor: "#F5F2EA", justifyContent: "center" },
+  content: { flexGrow: 1, justifyContent: "center", padding: 20, gap: 18, width: "100%", maxWidth: 600, alignSelf: "center" },
+  card: { backgroundColor: "#FFFFFF", padding: 22, borderRadius: 24, borderWidth: 1, borderColor: "#E6E0D3", gap: 18 },
+  eyebrow: { color: "#6B6283", fontSize: 12, fontWeight: "800", letterSpacing: 0.6 },
+  title: { color: "#173D30", fontSize: 30, fontWeight: "800" },
   body: { color: "#4B5E53", fontSize: 16, lineHeight: 24 },
-  notice: { padding: 16, borderRadius: 14, backgroundColor: "#DDF4E8" },
+  notice: { padding: 16, borderRadius: 16, backgroundColor: "#EEF2EC" },
   field: { gap: 8 },
   label: { color: "#263B31", fontSize: 16, fontWeight: "600" },
   input: { minHeight: 48, borderWidth: 1, borderColor: "#73847A", borderRadius: 10, padding: 12, backgroundColor: "#FFFFFF", fontSize: 16, color: "#263B31" },
-  button: { minHeight: 48, padding: 14, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#1F6D55" },
+  button: { minHeight: 52, padding: 14, alignItems: "center", justifyContent: "center", borderRadius: 16, backgroundColor: "#173D30" },
   buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   disabled: { opacity: 0.6 },
   error: { color: "#9B2424", fontSize: 16, lineHeight: 24 },

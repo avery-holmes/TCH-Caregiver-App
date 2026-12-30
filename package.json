@@ -44,7 +44,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check:epic-sandbox": "node scripts/check-epic-sandbox.mjs"
+    "check:epic-sandbox": "node scripts/check-epic-sandbox.mjs",
+    "check:demo-delivery": "node scripts/check-demo-delivery.cjs"
   },
   "jest": {
     "preset": "jest-expo",

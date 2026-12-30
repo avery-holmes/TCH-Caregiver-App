@@ -1,5 +1,7 @@
 # Synthetic beta: operational preparation
 
+Priority update 2026-12-30: follow [the delivery roadmap](PROTOTYPE-DELIVERY-ROADMAP.md) and [minimum hosting checklist](MINIMUM-SYNTHETIC-HOSTING.md). Milestone A is offline and needs no AWS. Milestone B reuses the tested auth/PostgreSQL/session foundation with constrained hosting; speculative metadata-reader/credential coordination work is deferred. All existing tests/gates remain; no real-data or deployment permission is implied.
+
 Identity/recovery update 2026-12-30: [dedicated metadata-reader identity and uncertain review](HOSTED-IDENTITY-UNCERTAIN-RECOVERY.md) provides a disabled IAM proposal and disposable quarantine/session-interruption tests. Live workload credentials, authenticated late receipts, settlement, hosted validation and deployment remain gates. Merging the preparation files does not approve cloud use or provision a role.
 
 Read-only provider/recovery update 2026-12-29: [offline SDK translation and receipt/fresh-proof contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) are tested in isolation. A pinned test-only SDK uses a replacement HTTP engine with no sockets. No live client, operational attempt schema, secret-value handler, dispatcher or retry loop is installed. Native hosted transport/identity policy and uncertain-action settlement remain gates.

@@ -5,8 +5,16 @@ import { BetaApi } from "@/data/api/betaApi";
 import { BetaButton } from "./BetaButton";
 import { BetaWorkspace } from "./BetaWorkspace";
 import { betaStyles as s } from "./betaStyles";
+import { getDeliveryMode } from "@/config/deliveryMode";
+import { OfflineDemoEntry } from "@/features/delivery/OfflineDemoEntry";
+import { TchBrand } from "@/components/TchBrand";
 
 export function AppEntry({ children }: { children: ReactNode }) {
+  if (getDeliveryMode() === "offline-demo") return <OfflineDemoEntry>{children}</OfflineDemoEntry>;
+  return <AccountPreviewEntry>{children}</AccountPreviewEntry>;
+}
+
+function AccountPreviewEntry({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<"start" | "demo" | "account">("start");
   const [api] = useState(() => new BetaApi());
   if (mode === "account") return <BetaWorkspace api={api} onExit={() => setMode("start")} />;
@@ -14,6 +22,7 @@ export function AppEntry({ children }: { children: ReactNode }) {
     <BetaButton title="Back to start" secondary onPress={() => setMode("start")} />{children}
   </View>;
   return <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.content}>
+    <TchBrand />
     <Text style={s.eyebrow}>TCH · DEVELOPMENT PREVIEW</Text>
     <Text style={s.title}>Care starts with a shared understanding.</Text>
     <Text style={s.body}>Explore the care-tracking demo, or try the new account and child-profile setup with fictional information.</Text>

@@ -1,10 +1,14 @@
-# Shared iPhone beta: preparation and release gates
+# TestFlight readiness: offline demo and shared beta
 
-The milestone is separate caregiver accounts on personal iPhones through TestFlight. Current preparation is not a distributed build, a hosted service, or native-device validation. Use fictional information until the documented real-data review is approved.
+Updated 2026-12-30. Milestone A is an offline fictional demo; Milestone B is separate caregiver accounts and shared persistent feedings. Both can use TestFlight, but only B needs the hosted API. See the [delivery roadmap](PROTOTYPE-DELIVERY-ROADMAP.md) and [tester runbook](PROTOTYPE-TESTER-RUNBOOK.md). No distributed build, hosted service or physical-device validation is claimed.
+
+## Milestone A gate
+
+Use `demo-testflight`, not the connected `testflight` profile. The app opens the local fictional walkthrough without account API calls. Before approved distribution: active Apple membership, intended Expo owner/EAS project and bundle registration, signing, dependency release review, a signed owner QA build, native permission/persistence/accessibility checks, App Store Connect metadata/compliance and explicit upload/invitation approval. Enrollment is reported in progress. No backend or feeding Java implementation is required for A.
 
 ## Prepared configuration
 
-`eas.json` adds a `testflight` store-distribution profile, physical iOS Release build, preview EAS environment, and incrementing build number. Existing internal `preview` builds remain available. `app.config.js` rejects missing, HTTP, loopback, credential-bearing or path/query-bearing API origins for the TestFlight target. It does not grant approval to deploy/use an arbitrary HTTPS endpoint. Supply the reviewed origin using `EXPO_PUBLIC_BETA_API_URL` in the selected EAS environment after deployment approval. Public Expo variables are bundled into the app; never put credentials there.
+`preview` and `demo-testflight` are offline; `testflight` is the connected-beta store profile. `config/delivery.cjs` validates profile/target/mode and rejects missing, HTTP, loopback or credential/path/query-bearing origins for connected beta. This does not approve an arbitrary HTTPS endpoint. Supply `EXPO_PUBLIC_BETA_API_URL` only for the reviewed connected environment. Public Expo variables are bundled; never put credentials there.
 
 No bundle identifier was changed, no EAS project ID was fabricated, and no Apple/EAS credentials were read, created or stored. `server/`, `.tools/`, `.env*` and key/certificate files remain excluded from EAS uploads.
 
@@ -23,7 +27,7 @@ eas build --platform ios --profile testflight
 eas submit --platform ios --id <reviewed-build-id>
 ```
 
-## Native validation matrix — all still require physical iPhone evidence
+## Milestone B native validation — physical iPhone evidence required
 
 Record device/iOS/build/API version, date, tester alias and outcome for each case. Do not put passwords, tokens, real child information or private photos in evidence.
 
@@ -33,7 +37,7 @@ Record device/iOS/build/API version, date, tester alias and outcome for each cas
 | Independent accounts | Two devices sign into different fictional accounts; no shared passwords |
 | Cold start / foreground / background | Session restoration is tested after each transition; any expiry leads clearly to sign-in without showing another account's data |
 | Force-quit / device restart | Verify actual iOS HTTP cookie persistence; current browser behavior is not proof. If persistence is insufficient, agree a reviewed maintained native session design before shipping |
-| Server restart / multiple tasks | Current process-memory sessions are lost on restart and cannot span tasks. Implement/test shared sessions or approve a constrained single-task synthetic policy before hosting |
+| Server restart / rolling replacement | Use the existing tested JDBC session foundation under the reviewed hosted profile. Default memory sessions are not the chosen hosted policy; actual hosted/native continuity remains unverified |
 | Logout / expiry | Private views, photos, drafts and invitation tokens clear; expired requests cannot perform mutations |
 | Invite acceptance | Only the targeted account can accept; expiry/replay/revocation fail; retrying a failed list refresh does not replay acceptance |
 | Permissions | Viewer/contributor read profile/photo but cannot modify them; owner changes apply to subsequent requests in existing sessions |

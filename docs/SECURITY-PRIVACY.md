@@ -13,7 +13,7 @@ Updated 2026-12-27. TCH remains a synthetic-data development/portfolio applicati
 | Transport | Temporary loopback HTTPS/PostgreSQL verification tests; pinned public RDS regional roots packaged read-only | No hosted certificate, approved live DB identity, ingress/proxy trust or deployment |
 | Operational preparation | Disabled login slots, status-only readiness, gated infrastructure proposals and CI | No operational secret activation, paid resources, production audit trail or actual cloud recovery evidence |
 
-These changes are in stacked draft PRs, not automatically merged into main. An older checkout or a running local server may not contain them. Use the branch/commit and CI evidence for the feature being reviewed; do not infer runtime state from this document alone.
+The independent foundation is merged through #41 (`84df3fd`). The current [delivery roadmap](PROTOTYPE-DELIVERY-ROADMAP.md) separates offline demo, hosted fictional beta and real-data gates. An older checkout or local server may not contain the current code; use actual branch/commit and CI evidence. Code merges are not deployment or device signoff.
 
 ## Browser and session regression boundary
 
