@@ -5,6 +5,8 @@
   "build": {
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
+      "env": { "TCH_BUILD_TARGET": "demo-preview", "TCH_APP_MODE": "offline-demo" },
       "node": "24.21.0",
       "android": {
         "buildType": "apk"
@@ -19,12 +21,20 @@
       "environment": "preview",
       "autoIncrement": true,
       "env": {
-        "TCH_BUILD_TARGET": "testflight"
+        "TCH_BUILD_TARGET": "testflight",
+        "TCH_APP_MODE": "connected-beta"
       },
       "ios": {
         "simulator": false,
         "buildConfiguration": "Release"
       }
+    },
+    "demo-testflight": {
+      "extends": "preview",
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": { "TCH_BUILD_TARGET": "demo-testflight", "TCH_APP_MODE": "offline-demo" },
+      "ios": { "simulator": false, "buildConfiguration": "Release" }
     }
   }
 }

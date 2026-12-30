@@ -1,5 +1,7 @@
 # PostgreSQL and shared iPhone beta checkpoint
 
+Delivery update 2026-12-30: [the prototype delivery roadmap](PROTOTYPE-DELIVERY-ROADMAP.md) now controls sequencing. Deliver the offline fictional build first; this dated PostgreSQL plan is background for Milestone B. Main includes #41; the old draft/main hashes below describe the earlier checkpoint. Avery is now at TCH-009F, and advanced credential orchestration is deferred from prototype delivery.
+
 Date: 2026-11-29. This plan supersedes the earlier H2/owner-only release direction. Synthetic data only; no infrastructure creation, deployment, build submission, tester invitations or real-data approval is authorized by this document.
 
 ## Starting state and dependencies

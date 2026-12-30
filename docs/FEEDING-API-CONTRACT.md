@@ -90,7 +90,7 @@ The adapter requires an explicit UTC/offset instant and checks that it matches t
 - Compare decimal values canonically with BigDecimal (strip insignificant zeroes for fingerprints), normalized notes, UTC occurrence instant and zone. Preserve programmed versus delivered distinction in the fingerprint.
 - Initial beta: retain the key/response for the record's lifetime; no automatic expiry/pruning that could allow a late duplicate. Deletion/retention and future edit semantics require their own reviewed lifecycle policy.
 - Missing/invalid key: 400. A 200 boolean from the validator is never a creation acknowledgement.
-- The future browser transport must include Idempotency-Key in the explicit CORS allowed-header policy during reviewed integration; the current BetaApi/CORS implementation is unchanged and no feeding transport is enabled here.
+- The future browser transport must include Idempotency-Key in the explicit CORS allowed-header policy during reviewed integration; creation transport remains disconnected and CORS is unchanged.
 
 The pure `prepareFeedingSubmission` freezes body/context and accepts a caller-supplied key. It does not generate keys, submit requests or implement a durable retry queue. No password/session token goes to AsyncStorage.
 
@@ -106,8 +106,8 @@ Planned safe error envelope: `{ code, message, fieldErrors?: [{ field, code }] }
 
 ## Current implementation / next integration step
 
-Implemented here: wire types, pure text-to-payload/response adapters and unit tests under `src/features/feedings/api/`. Existing UI, legacy fictional contracts, offline data, BetaApi transport and Java implementation are unchanged. No adapter is imported by the running app.
+Implemented here: wire types, pure text-to-payload/response adapters and unit tests under `src/features/feedings/api/`. BetaApi.feedingHistory(childId, cursor, limit) prepares authenticated, uncached reads with the existing session client. It defaults to 50 records and accepts an opaque cursor. A failed page must stay distinguishable from an empty page. Tests use mocked responses only. No screen calls this method. The fictional UI, offline data and Java implementation are unchanged.
 
-Avery continues the validation/controller/DI/persistence lessons and commits/pushes when ready. Review his actual API against this contract, integrate through a draft PR, then add transport and API/database tests. Persistent creation/history, V3, permissions and idempotency remain backend work until implemented and tested. Keep fixtures fictional and never post legacy practice IDs/records or offline history.
+Avery continues the validation/controller/DI/persistence lessons and commits/pushes when ready. Review his actual API against this contract, integrate through a draft PR, then verify history reads and add creation transport and API/database tests. Persistent creation/history, V3, permissions and idempotency remain backend work until implemented and tested. Keep fixtures fictional and never post legacy practice IDs/records or offline history.
 
 Hosting still requires the independent startup/session/TLS/backup/privacy gates. No AWS provisioning, EAS distribution, real patient data or automatic merge is authorized by this contract.

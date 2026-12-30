@@ -1,3 +1,5 @@
+import { decodeFeedingHistory, feedingHistoryPath, FeedingContractError } from "../../features/feedings/api/feedingApiAdapter";
+import type { PersistentFeedingPage } from "../../features/feedings/api/feedingApiContract";
 import type { CaregiverAccount, ChildDetails, ChildProfile, CareCircleMember, CareCircleRole, CareCircleInvitation, IssuedInvitation } from "@/domain/childProfile";
 
 export class BetaApiError extends Error {
@@ -102,6 +104,20 @@ export class BetaApi {
     const path = existing ? `/api/children/${encodeURIComponent(existing.id)}` : "/api/children";
     return (await this.request(path, { method: existing ? "PUT" : "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(existing ? { details, revision: existing.revision } : details) })).json();
+  }
+
+  /** Integration preparation only. Practice history remains local. */
+  async feedingHistory(childId: string, cursor: string | null = null, limit = 50): Promise<PersistentFeedingPage> {
+    const path = feedingHistoryPath(childId, cursor, limit);
+    const response = await this.request(path, { method: "GET" });
+    let body: unknown;
+    try { body = await response.json(); }
+    catch { throw new FeedingContractError("history", "Could not read the feeding history response."); }
+    const page = decodeFeedingHistory(response.status, body, childId);
+    if (page.items.length > limit || (cursor !== null && page.nextCursor === cursor)) {
+      throw new FeedingContractError("history", "Invalid feeding history pagination.");
+    }
+    return page;
   }
 
   async photo(id: string): Promise<Blob> {

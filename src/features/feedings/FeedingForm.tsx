@@ -43,7 +43,7 @@ export function FeedingForm({ timeZone, onAdd }: {
       onChangeText={value => change("programmedVolumeMl", value)} keyboardType="decimal-pad"
       placeholder="Leave blank if not recorded" error={errors.programmedVolumeMl} />
     <Text style={s.body}>Programmed volume is a separate pump setting. It does not replace the amount delivered.</Text>
-    <FeedingField label="Caregiver notes (optional, fictional only)" value={values.caregiverNotes}
+    <FeedingField label="Caregiver notes (optional, fictional only)" value={values.caregiverNotes} error={errors.caregiverNotes}
       onChangeText={value => change("caregiverNotes", value)} multiline
       style={{ minHeight: 100, textAlignVertical: "top" }} placeholder="Fictional observations for this practice entry" />
     <BetaButton title="Add fictional entry to this screen" onPress={submit} />

@@ -5,7 +5,7 @@ import {
   type PreparedFeedingSubmission, type ValidationOnlyFeedingBody,
 } from "./feedingApiContract";
 
-/** Pure preparation/decoding only. No fetch, storage, fixture upload or UI import calls this module. */
+/** Pure payload/response helpers. History transport is isolated in BetaApi and not called by screens. */
 export class FeedingContractError extends Error {
   constructor(public readonly field: string, message: string) { super(message); this.name = "FeedingContractError"; }
 }
@@ -118,6 +118,16 @@ export function decodeFeedingCreation(status: number, value: unknown, submission
     fail("record", "The acknowledged record does not match the submitted values.");
   }
   return record;
+}
+
+export function feedingHistoryPath(childId: string, cursor: string | null = null, limit = 50): string {
+  const child = uuid(childId, "childId");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) fail("limit", "Choose a page size from 1 to 100.");
+  const path = `/api/children/${child}/feedings?limit=${limit}`;
+  if (cursor === null) return path;
+  if (typeof cursor !== "string" || !cursor || cursor.length > 512) fail("cursor", "Invalid history cursor.");
+  try { return path + "&cursor=" + encodeURIComponent(cursor); }
+  catch { return fail("cursor", "Invalid history cursor."); }
 }
 
 export function decodeFeedingHistory(status: number, value: unknown, childId: string): PersistentFeedingPage {
