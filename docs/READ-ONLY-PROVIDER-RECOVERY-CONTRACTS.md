@@ -1,5 +1,7 @@
 # Read-only provider translation and recovery contracts
 
+Follow-up: [native SDK HTTPS and durable attempt preparation](NATIVE-SDK-DURABLE-ATTEMPTS.md) exercises the native engine on loopback and persists metadata in a disposable fixture. Correction to the dependency description below: SDK 2.61.8 brought Apache 5 transitively; the follow-up makes it explicit/test-scoped. The earlier in-process fixture itself opened no sockets.
+
 Checkpoint 2026-12-29, stacked on draft #38. This is offline preparation in test sources. The application, authentication, frontend and Avery's feeding worktree/classes/tests/V3 are unchanged. No AWS account, secret value, cloud action, deployment or paid resource is accessed.
 
 ## SDK adapter implemented

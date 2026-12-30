@@ -8,6 +8,8 @@ Infrastructure checkpoint in draft #32: [credential/readiness/TLS preparation](C
 
 ## Your current track and ownership
 
+Native transport/attempt follow-up 2026-12-29: [local SDK HTTPS and durable attempt preparation](NATIVE-SDK-DURABLE-ATTEMPTS.md) tests the native client and disposable metadata tables. TCH-005 SELECT/FROM/WHERE remains your next ticket; attempt lookups are optional SQL reading. Your feeding files/tests/V3 and worktree remain untouched. Approved GitHub integration does not merge your Java-learning branch or advance your lesson.
+
 Read-only provider/recovery follow-up 2026-12-29: [offline SDK translation and reconciliation contracts](READ-ONLY-PROVIDER-RECOVERY-CONTRACTS.md) adds isolated metadata and acknowledgement/fresh-proof tests. Your next hands-on ticket remains TCH-005 SELECT/FROM/WHERE. Injected collaborators and explicit return values are optional connections to earlier Java lessons; no SDK/recovery assignment or feeding code is added to your learning track.
 
 Pagination follow-up 2026-12-29: [bounded pagination/local HTTP conformance](PAGINATION-TRANSPORT-CONFORMANCE.md) adds isolated loop/transport tests. Your current hands-on ticket remains TCH-005 SELECT/FROM/WHERE; no progress or code change is assumed in your worktree. Bounded loops/helper composition are optional connections to earlier Java lessons, not assignments to implement HTTP clients or replace your feeding persistence work.

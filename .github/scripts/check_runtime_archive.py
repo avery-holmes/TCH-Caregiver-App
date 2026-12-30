@@ -41,8 +41,12 @@ with zipfile.ZipFile(archive) as package:
         or "AwsReadOnlyMetadataAdapter" in name
         or "OfflineSecretsManagerFixture" in name
         or "RecoveryReconciliationContract" in name
+        or "NativeSdkMetadataFixture" in name
+        or "DisposableRecoveryAttempts" in name
+        or "DurableRecoveryAttemptPreparationTest" in name
         or name.startswith("BOOT-INF/lib/secretsmanager-")
         or name.startswith("BOOT-INF/lib/sdk-core-")
+        or name.startswith("BOOT-INF/lib/apache5-client-")
         or "JdbcSharedSessionPreparationTest" in name
         or "SharedSessionHttpPreparationTest" in name
         or "SharedSessionSecurityPreparationTest" in name

@@ -74,6 +74,8 @@ Run TypeScript checking separately with `npm run typecheck`. GitHub Actions runs
 
 ## Family walkthrough milestone
 
+The latest integration includes PostgreSQL account/child sharing and the tested session/security foundation. [Native SDK HTTPS and durable recovery preparation](docs/NATIVE-SDK-DURABLE-ATTEMPTS.md) remains isolated to tests and disposable databases. Feeding persistence is still Avery's Java-learning work; hosted multi-device beta testing, live Epic access and real-data use remain pending.
+
 ### Version 2 account/profile increment
 
 The **Caregiver account preview** uses the existing Java 21 service with PostgreSQL and Flyway. Separate fictional accounts can share a child through expiring, single-use invitations and owner/contributor/viewer memberships. Owners edit profiles/photos; contributors and viewers can read them. Shared-child navigation reflects server permissions. Feeding practice remains fictional and memory-only; Avery is implementing its Java API separately. Offline history is never uploaded automatically.

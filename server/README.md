@@ -1,5 +1,7 @@
 # PostgreSQL account and shared-caregiver foundation
 
+The [native SDK/durable-attempt guide](../docs/NATIVE-SDK-DURABLE-ATTEMPTS.md) covers test-only HTTPS conformance, explicit fictional identity and append-only metadata in disposable PostgreSQL. Neither the native client nor proposal SQL enters the runtime archive. No hosted reader, dispatcher or automatic recovery retry is activated.
+
 Existing Spring Boot 3.5.16 / Java 21 / JdbcTemplate service, port 8090. Synthetic information only. No feeding controller/service/repository/DTO or feeding table is implemented here; Avery owns that Java assignment and migration V3.
 
 ## Prerequisites
