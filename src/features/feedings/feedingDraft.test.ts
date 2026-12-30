@@ -44,3 +44,16 @@ test("rejects invalid optional volume, but does not impose a delivered-versus-pr
     includePumpRate: true, pumpRateMlPerHour: "60" }, "UTC"))
     .toMatchObject({ ok: true, request: { deliveredVolumeMl: 200, programmedVolumeMl: 100, pumpRateMlPerHour: 60 } });
 });
+
+test.each(["0", "00.000", " 0.0 "])("rejects an included zero rate: %s", pumpRateMlPerHour => {
+  expect(parseFeedingDraft({ ...valid(), includePumpRate: true, pumpRateMlPerHour }, "UTC"))
+    .toMatchObject({ ok: false, errors: { pumpRateMlPerHour: expect.any(String) } });
+});
+
+test("counts trimmed notes in UTF-16 units without truncating them", () => {
+  const notes = "a".repeat(1998) + "🌱";
+  expect(parseFeedingDraft({ ...valid(), caregiverNotes: " " + notes + " " }, "UTC"))
+    .toMatchObject({ ok: true, request: { caregiverNotes: notes } });
+  expect(parseFeedingDraft({ ...valid(), caregiverNotes: notes + "b" }, "UTC"))
+    .toMatchObject({ ok: false, errors: { caregiverNotes: expect.any(String) } });
+});
