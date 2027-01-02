@@ -1,6 +1,6 @@
 # Private prototype distribution and tester runbook
 
-Updated 2026-12-30. Use fictional aliases/events/photos only. No build, upload, signing registration, invitation or message to Michelle/Jake has been executed. iPhone is first; Android APK and web preparation remain supported targets. Exact models/OS versions are pending.
+Updated 2027-01-01. Use fictional aliases/events/photos only. No build, upload, signing registration, invitation or message to Michelle/Jake has been executed. iPhone is first; Android APK and web preparation remain supported targets. Exact models/OS versions are pending.
 
 ## Profiles and what testers get
 
@@ -20,17 +20,20 @@ Build targets/modes are validated in `config/delivery.cjs`. Offline mode opens t
 4. Review EAS account access, build allowance/cost and signing flow. Keep Apple IDs, passwords, API keys, provisioning profiles and signing credentials outside chat/Git. An account sign-in is owner-operated when required.
 5. Decide distribution route: TestFlight external testers for Michelle/Jake, or registered-device ad hoc if explicitly selected. Do not grant App Store Connect console roles merely to install a beta. Android private APK does not require a Play Store release.
 
-Apple's current upload requirements include Xcode 26+/iOS 26 SDK and an iOS 13+ deployment target. Confirm the selected EAS image/project SDK meets the current rule at build time; no native build has validated that yet. Enrollment, build queues and external review have no guaranteed completion date.
+The source now targets SDK 58. Expo documents the sdk-58 EAS image as Xcode 27.1; verify the selected image, pinned SDK minimum device OS and Apple's current upload rules in the concrete build request. The earlier Apple upload floor is not a promise that SDK 58 supports iOS 13 devices. No native build has validated this upgrade. Enrollment, build queues and external review have no guaranteed completion date. See [dependency/native readiness](DEPENDENCY-RELEASE-READINESS.md).
 
 ## Local preparation — safe to run now
 
 ```sh
 npm run check:demo-delivery
+npm run check:expo
+npm run audit:runtime
+npm run check:release-transport
 npm run typecheck
 npm test -- --ci --runInBand
 ```
 
-The preflight reports code preparation separately from an installable artifact and performs no remote actions. Review dependency findings and `.easignore`; app upload excludes backend/infrastructure, environment/signing files and local tools. JavaScript export is useful compilation evidence but is not a signed IPA/APK or a native permission/session test.
+Demo/transport preflights report source preparation separately from an installable artifact and perform no cloud actions. Alignment/audit query public package metadata. Release transport introspection checks all three profiles without generating native projects; untargeted local development still supports localhost. Review the full-scope dependency findings and `.easignore`; inspect actual upload exclusions before authorizing a build. A passed production audit is not a clean full audit or signed IPA/APK evidence. SDK 58 has not been exported or built in this increment.
 
 ## Future commands — approval required, not executed here
 

@@ -19,6 +19,7 @@ function configureDelivery(config, env) {
       throw new Error("Connected beta requires an approved HTTPS API origin without credentials, path or query.");
     }
   }
-  return { ...config, extra: { ...config.extra, tchAppMode: mode } };
+  return { ...config, ...(target ? { plugins: [...(config.plugins || []), "./config/withReleaseTransport.cjs"] } : {}),
+    extra: { ...config.extra, tchAppMode: mode } };
 }
 module.exports = { configureDelivery };

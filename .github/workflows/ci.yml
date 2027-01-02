@@ -66,10 +66,18 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      - name: Verify supported Expo dependency alignment
+        run: npm run check:expo
+
+      - name: Reject high and critical production dependency advisories
+        run: npm run audit:runtime
+
       - name: Run unit tests
         run: npm test -- --ci --runInBand
       - name: Check offline demo delivery preparation without a cloud build
         run: npm run check:demo-delivery
+      - name: Inspect resolved delivery transport and permissions without a native build
+        run: npm run check:release-transport
 
   java-api:
     name: Java API and access-control tests

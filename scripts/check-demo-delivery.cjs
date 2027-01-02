@@ -4,6 +4,13 @@ const { configureDelivery } = require("../config/delivery.cjs");
 
 function inspectDemoDelivery(app, eas, ignored) {
   const errors = [];
+  if (app.web?.output !== "static") errors.push("The demo web target must remain static.");
+  const picker = app.plugins?.find(value => Array.isArray(value) && value[0] === "expo-image-picker")?.[1];
+  const blocked = app.android?.blockedPermissions || [];
+  if (picker?.cameraPermission !== false || picker?.microphonePermission !== false ||
+      !["android.permission.CAMERA", "android.permission.RECORD_AUDIO"].every(value => blocked.includes(value))) {
+    errors.push("Demo configuration must keep camera and microphone permissions disabled.");
+  }
   function profile(name, seen = new Set()) {
     if (seen.has(name) || !eas.build?.[name]) throw new Error("Invalid delivery profile inheritance.");
     const value = eas.build[name];

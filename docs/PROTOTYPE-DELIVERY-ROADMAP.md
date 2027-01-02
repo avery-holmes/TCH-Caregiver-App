@@ -1,6 +1,6 @@
 # Prototype delivery roadmap
 
-Updated 2026-12-30. Starting baseline: merged #41, `84df3fd`. This is the current delivery plan; it supersedes infrastructure-first sequencing and old TCH-005 learning checkpoints. No deployment, resource creation, cloud build, submission, tester invitation or real-data activation is authorized by this document.
+Updated 2027-01-01. Delivery alignment merged in #42 (`36296f2`), following #41 (`84df3fd`). This is the current delivery plan; it supersedes infrastructure-first sequencing and old TCH-005 learning checkpoints. No deployment, resource creation, application build, submission, tester invitation or real-data activation is authorized by this document.
 
 ## Target and current evidence
 
@@ -13,9 +13,10 @@ Michelle and Jake receive a privately distributed, clearly fictional demo first.
 | Feeding frontend | Fictional entry/history; precise contract adapters; #29 rate/notes feedback and #30 authenticated paginated history client reviewed for inclusion | No screen calls history; no persistent Save connection; no backend feeding code or V3 supplied by Codex |
 | Session/security foundation | Local/test JDBC shared sessions, TLS, permissions, rollback, concurrency, archive/container and infrastructure tests | Hosted profile remains rejected; trusted ingress, RDS and actual operational identities not validated |
 | Baseline CI | #41 main run: 240 Java, 36 extended session/HTTPS, 194 Jest tests, TypeScript, 54 offline infrastructure/trust tests, three template schemas | Tests are not a signed build, deployment or physical-device evidence |
-| Delivery increment | Dedicated offline entry with fictional/local-only notice, separate demo/connected profiles, local preflight, aligned onboarding surfaces and reviewed frontend preparation | Verify current branch/PR checks; actual build/distribution remains unperformed |
+| Delivery increment | #42 merged with all four CI jobs passing: offline entry/labels, demo/connected profiles, local preflight, aligned onboarding and reviewed frontend preparation | Actual build/distribution remains unperformed |
+| Dependency/readiness increment | Supported SDK 58 / RN 0.88 / Jest 30 alignment; vulnerable URI chain removed; resolved delivery HTTPS/permission checks | Full CI required before merge; SDK 58 native build/device evidence still absent |
 
-Current local delivery evidence: 227 Jest tests / 24 suites, TypeScript, preflight and iOS/Android/web JavaScript export passed. Browser onboarding/dashboard checks passed at desktop/390×844. Compatible security updates reduced the dated audit from 17 to 11 package flags (0 critical; 8 high/3 moderate remain); remediation/release triage is still required before family distribution. See the validation record for paths, limits and unexecuted gates.
+Current SDK 58 local evidence: **236 Jest tests / 25 suites**, TypeScript, online Expo alignment, pinned Doctor 20/20, demo preflight and resolved transport/permission checks for all three delivery profiles passed. Production audit: **0 high/critical, 3 moderate** build-tool flags. Full audit: 25 flags (5 high test-tool flags, 20 moderate); remaining upstream remedies/exposure are documented in [dependency readiness](DEPENDENCY-RELEASE-READINESS.md). #42's SDK 57 exports/browser checks are historical and do not validate this upgrade. No new application export or build was run.
 
 Evidence: [#41](https://github.com/avery-holmes/TCH-Caregiver-App/pull/41), [baseline main CI](https://github.com/avery-holmes/TCH-Caregiver-App/actions/runs/52685845795), [delivery validation](PROTOTYPE-DELIVERY-VALIDATION.md). Update this roadmap with actual build IDs and device results when they exist; do not mark an estimate completed.
 
@@ -27,8 +28,8 @@ Evidence: [#41](https://github.com/avery-holmes/TCH-Caregiver-App/pull/41), [bas
 
 | Next item | Owner | Dependency / approval | Planning effort |
 | --- | --- | --- | --- |
-| Finish delivery mode/profile/config tests, onboarding consistency and local bundle checks | Codex | Source-only work | About 0.5–1 engineering day; in this increment |
-| Dependency release triage | Codex | Compatible fixes and evidence; no blind SDK/major overrides | 0.5–2 days; longer if supported SDK migration is required |
+| Delivery mode/profile/config tests and onboarding consistency | Codex | Source preparation completed in #42 | Complete; signed artifact/device evidence remains separate |
+| Dependency release triage and supported SDK migration | Codex | SDK 58 source/tests complete; CI, upstream tooling findings and actual artifact/device review remain | Allow 0.5–2 days for first native regression QA/fixes after build authorization; vendor fixes have no promised date |
 | Verify Apple enrollment, Expo owner/project, bundle ID and signing | Avery with guided help | Personal account/agreements; project/signing changes reviewed | 30–90 min active work after accounts are ready; vendor waiting unknown |
 | Approve one signed QA build and upload | Avery authorizes; agent prepares/runs only within approval | Review source, profile, account, allowance/cost, identifiers and artifact access | Allow several hours for first build, queue and possible native fixes |
 | Owner physical-device QA | Avery / available test device | Signed artifact; no family invitations yet | 1–3 hours per platform plus fixes |
@@ -37,7 +38,7 @@ Evidence: [#41](https://github.com/avery-holmes/TCH-Caregiver-App/pull/41), [bas
 
 **Critical path:** remaining dependency/release review + account readiness → approved signed build → owner phone QA → approved upload/private distribution → any Apple beta review → approved invitations → tester installation. Feeding persistence and cloud infrastructure are not on this path. Android can be installed privately from an approved APK without a Play Store release; iPhone TestFlight needs Apple membership/App Store Connect. Ad hoc iOS is an alternative requiring registered devices, not a way around signing/enrollment.
 
-Planning range: roughly 1–3 engineering days after account/build authorization, excluding vendor waiting and a possible SDK migration. The date Michelle/Jake can install cannot be promised until enrollment, signing, build outcome and review are known.
+Planning range: roughly 1–3 engineering days after account/build authorization for release review, first signed artifact and QA/fixes, excluding vendor waiting. The SDK migration is source-tested; native regressions remain unknown. The date Michelle/Jake can install cannot be promised until enrollment, signing, build outcome and review are known.
 
 ## Milestone B — shared connected beta
 
@@ -86,8 +87,8 @@ Codex can finish A, prepare B hosting/distribution and frontend adapters while A
 
 ## Frontend PR disposition
 
-- #29: reviewed rate/notes feedback; matches the agreed nonclinical representation rules. Included in this branch for current-CI validation.
-- #30: reviewed authenticated paginated history preparation. Included without calling it from any screen or nonexistent endpoint. Creation remains disconnected.
+- #29: reviewed rate/notes feedback; matches the agreed nonclinical representation rules. Included via merged #42; stacked PR closed, branch retained.
+- #30: reviewed authenticated paginated history preparation, included via merged #42; stacked PR closed, branch retained. No screen calls it or a nonexistent endpoint. Creation remains disconnected.
 - #10: older monolithic UI/peer-feedback changes; scope reviewed, merge deferred. Targeted readability feedback can be addressed against the current dashboard after device QA.
 - #15: broad feature/style extraction of the old app shell; scope reviewed, merge deferred to avoid a large refactor on A's critical path. Not claimed fully reviewed/superseded or silently merged.
 

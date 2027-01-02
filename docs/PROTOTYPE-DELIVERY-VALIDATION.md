@@ -1,5 +1,7 @@
 # Prototype alignment validation
 
+Historical SDK 57 checkpoint. The [2027-01-01 dependency/readiness follow-up](DEPENDENCY-RELEASE-READINESS.md) supersedes its current-version/audit status. These older exports/browser checks are not SDK 58 validation.
+
 Date: 2026-12-30. Branch: `codex/prototype-delivery-alignment`, based on merged #41 (`84df3fd`). Source changes and checks only; no signed binary, cloud build/upload, deployment, tester invitation or real-data activation.
 
 ## Executed locally

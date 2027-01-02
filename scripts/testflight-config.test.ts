@@ -9,7 +9,7 @@ test.each([undefined, "http://localhost:8090", "https://localhost:8090", "https:
 test("a configured HTTPS origin can be resolved without implying deployment approval", () => {
   const config = { name: "Fictional test", extra: { retained: true } };
   expect(configure(config, { TCH_BUILD_TARGET: "testflight", EXPO_PUBLIC_BETA_API_URL: "https://api.example.test" }))
-    .toEqual({ ...config, extra: { retained: true, tchAppMode: "connected-beta" } });
+    .toEqual({ ...config, plugins: ["./config/withReleaseTransport.cjs"], extra: { retained: true, tchAppMode: "connected-beta" } });
 });
 
 test("existing local previews retain their configuration", () => {
