@@ -32,8 +32,8 @@ All data committed to this repository is **synthetic demonstration data**. Perso
 
 ## Tech stack
 
-- React Native 0.86
-- Expo SDK 57 / Expo Router
+- React Native 0.88
+- Expo SDK 58 / Expo Router
 - TypeScript
 - React 19
 - AsyncStorage
@@ -71,6 +71,8 @@ The Jest suite uses the `jest-expo` preset and covers date formatting, date shif
 Profile and feature tests also cover alias validation, first-run/returning-user setup, storage retries, serialized event writes and protection against stale refreshes overwriting unsaved changes.
 
 Run TypeScript checking separately with `npm run typecheck`. GitHub Actions runs type-checking, `npm test -- --ci --runInBand`, and Java API verification on pushes to `main` and pull requests.
+
+For dependency and delivery preparation, run `npm run check:expo`, `npm run audit:runtime` and `npm run check:release-transport`. These check supported versions, high/critical production dependency advisories, and resolved native transport/permissions without building the app. The [dependency readiness record](docs/DEPENDENCY-RELEASE-READINESS.md) tracks remaining development/build-tool findings and SDK 58 device checks. After pulling the SDK upgrade, run `npm ci` and restart the local Expo server; do not reuse an older running Metro process.
 
 ## Family walkthrough milestone
 

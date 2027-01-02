@@ -4,6 +4,8 @@ Updated 2026-12-30 from Avery's reported progress. **Current ticket: TCH-009F â€
 
 ## Completed
 
+Independent development update, 2027-01-01: Expo SDK 58 dependency alignment and delivery transport/configuration checks are agent-owned frontend preparation. The learning checkpoint and feeding ownership below are unchanged. No additional TypeScript lessons or feeding persistence solutions are required by this increment. See [dependency readiness](DEPENDENCY-RELEASE-READINESS.md).
+
 - SQL data types, constraints and table creation; primary/foreign keys and relational design.
 - Junction tables and composite primary keys.
 - INSERT, SELECT, UPDATE and DELETE; conditional filtering, sorting and limiting.

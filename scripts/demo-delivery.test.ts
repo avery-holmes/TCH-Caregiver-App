@@ -12,3 +12,19 @@ test("a connected demo variant or missing credential exclusions fail preflight",
   expect(inspectDemoDelivery(app, changed, ignored).preparationChecksPassed).toBe(false);
   expect(inspectDemoDelivery(app, eas, ignored.replace("*.p12", "")).preparationChecksPassed).toBe(false);
 });
+
+test("an SDK upgrade cannot silently change static web delivery to server output", () => {
+  const changed = { ...app, web: { ...app.web, output: "server" } };
+  expect(inspectDemoDelivery(changed, eas, ignored).errors).toContain("The demo web target must remain static.");
+});
+
+test.each(["camera", "microphone"])("demo preflight catches a newly enabled %s permission", permission => {
+  const changed = JSON.parse(JSON.stringify(app));
+  changed.plugins.find((value: unknown) => Array.isArray(value) && value[0] === "expo-image-picker")[1][`${permission}Permission`] = "Allow";
+  expect(inspectDemoDelivery(changed, eas, ignored).preparationChecksPassed).toBe(false);
+});
+
+test("Android camera/audio exclusions remain required alongside picker settings", () => {
+  const changed = { ...app, android: { ...app.android, blockedPermissions: [] } };
+  expect(inspectDemoDelivery(changed, eas, ignored).preparationChecksPassed).toBe(false);
+});
